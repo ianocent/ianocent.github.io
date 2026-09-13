@@ -9,6 +9,8 @@
   var bbModal = document.getElementById("bbModal");
   var bbClose = document.getElementById("bbClose");
 
+  var brickMode = "classic";
+
   function openGames() { if (gamesModal) gamesModal.classList.add("open"); }
   function closeGames() { if (gamesModal) gamesModal.classList.remove("open"); }
 
@@ -18,8 +20,6 @@
     gamesModal.addEventListener("click", function (e) {
       if (e.target === gamesModal) closeGames();
     });
-
-  var brickMode = "classic";
 
   function openBrick(mode) {
     brickMode = mode || brickMode;
@@ -89,30 +89,25 @@
     var START_Y = 22; // posisi baris paling atas
     var MAX_BALLS = 12;
     var PORTRAIT = false;
-    var LOW_MODE = false;
     var mode = "classic";
 
     function padY() { return H - 42; }
 
     function applyLayout() {
       PORTRAIT = window.matchMedia("(max-width: 768px)").matches;
-      var ram = navigator.deviceMemory;
-      var cores = navigator.hardwareConcurrency;
-      var weak = PORTRAIT && ((ram && ram <= 8) || (!ram && cores && cores <= 6) || (!ram && !cores));
-      LOW_MODE = weak;
       if (PORTRAIT) {
-        if (LOW_MODE) {
-          W = 480; H = 760; COLS = 8; ROWS = 15; MAX_BALLS = 4;
-        } else {
-          W = 480; H = 800; COLS = 8; ROWS = 20; MAX_BALLS = 8;
-        }
+        W = 480; H = 800; COLS = 8; ROWS = 20; // potrait: panjang ke bawah, penuh layar
       } else {
-        W = 760; H = 560; COLS = 10; ROWS = 10; MAX_BALLS = 12;
+        W = 760; H = 560; COLS = 10; ROWS = 10;
       }
     }
 
     var cv, ctx, scoreEl, bestEl, comboEl, livesEl, waveEl, modeEl, overEl, overTitle, overText, restartBtn, recallBtn;
     var dpr = 1;
+
+    // Offscreen caches (engine-only perf: brik & paddle digambar sekali)
+    var fieldCanvas = null, fieldCtx = null;
+    var padSpr = null, padSprCtx = null;
 
     var running = false, raf = null, lastTs = 0, bound = false;
     var keys = { left: false, right: false };
@@ -207,13 +202,108 @@
         field.push(row);
         for (var c = 0; c < COLS; c++) if (row.cells[c]) alive++;
       }
+      renderField();
+    }
+
+    /* ── PENGENDALLAN GAMBAR (engine) ── */
+    function rr(g, x, y, w, h, r) {
+      g.beginPath();
+      g.moveTo(x + r, y);
+      g.arcTo(x + w, y, x + w, y + h, r);
+      g.arcTo(x + w, y + h, x, y + h, r);
+      g.arcTo(x, y + h, x, y, r);
+      g.arcTo(x, y, x + w, y, r);
+      g.closePath();
+    }
+
+    // Gambar satu brik ke konteks mana pun (identik, tampilan full)
+    function drawBrick(g, rx, sy, bw, cell) {
+      var color = cell.gold ? "#c9a96e" : cell.max === 3 ? "#e560fa" : cell.max === 2 ? "#34d399" : "#60a5fa";
+      g.fillStyle = color;
+      g.globalAlpha = 0.4 + (0.6 * cell.hp / cell.max);
+      rr(g, rx, sy, bw, BRICK_H, 3);
+      g.fill();
+      g.globalAlpha = 1;
+      g.fillStyle = "rgba(255,255,255,0.18)";
+      rr(g, rx + 2, sy + 1, bw - 4, 3, 2);
+      g.fill();
+      if (mode === "numbered" && !cell.gold) {
+        var fs = Math.max(11, Math.min(16, bw * 0.32));
+        g.font = "800 " + fs + "px 'SF Pro Display', sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = "rgba(0,0,0,0.45)";
+        g.fillText(String(cell.hp), rx + bw / 2 + 1, sy + BRICK_H / 2 + 1);
+        g.fillStyle = "#fff";
+        g.fillText(String(cell.hp), rx + bw / 2, sy + BRICK_H / 2);
+        g.textBaseline = "alphabetic";
+      }
+    }
+
+    // Render penuh field (grid + semua brik) ke offscreen — sekali per wave
+    function renderField() {
+      if (!fieldCanvas) fieldCanvas = document.createElement("canvas");
+      fieldCanvas.width = W * dpr;
+      fieldCanvas.height = H * dpr;
+      fieldCtx = fieldCanvas.getContext("2d");
+      fieldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fieldCtx.clearRect(0, 0, W, H);
+      var bw = brickW(), stepX = bw + GAP;
+      fieldCtx.strokeStyle = "rgba(255,255,255,0.03)";
+      fieldCtx.lineWidth = 1;
+      for (var gx = 0; gx <= COLS; gx++) {
+        var lx = MARGIN + gx * stepX;
+        fieldCtx.beginPath(); fieldCtx.moveTo(lx, 0); fieldCtx.lineTo(lx, H); fieldCtx.stroke();
+      }
+      for (var i = 0; i < field.length; i++) {
+        var sy = rowY(i);
+        if (sy > H || sy + BRICK_H < 0) continue;
+        var row = field[i];
+        for (var c = 0; c < COLS; c++) {
+          var cell = row.cells[c];
+          if (!cell) continue;
+          drawBrick(fieldCtx, MARGIN + c * stepX, sy, bw, cell);
+        }
+      }
+    }
+
+    // Patch satu sel dgn kondisi terbaru (hp turun / brik hilang)
+    function patchBrick(i, c) {
+      var bw = brickW(), stepX = bw + GAP;
+      var rx = MARGIN + c * stepX, sy = rowY(i);
+      fieldCtx.clearRect(rx - 3, sy - 3, bw + 6, BRICK_H + 6);
+      fieldCtx.strokeStyle = "rgba(255,255,255,0.03)";
+      fieldCtx.lineWidth = 1;
+      fieldCtx.beginPath(); fieldCtx.moveTo(rx, sy - 3); fieldCtx.lineTo(rx, sy + BRICK_H + 3); fieldCtx.stroke();
+      var cell = field[i].cells[c];
+      if (cell) drawBrick(fieldCtx, rx, sy, bw, cell);
+    }
+
+    // Sprite paddle (gradient + glow) — digambar sekali, dipasang tiap frame
+    function ensurePadSprite() {
+      var m = 20;
+      var w = PAD_W + 2 * m, h = PAD_H + 2 * m;
+      if (!padSpr) { padSpr = document.createElement("canvas"); padSprCtx = padSpr.getContext("2d"); }
+      padSpr.width = w * dpr;
+      padSpr.height = h * dpr;
+      padSprCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      padSprCtx.clearRect(0, 0, w, h);
+      var grad = padSprCtx.createLinearGradient(m, m, PAD_W + m, m + PAD_H);
+      grad.addColorStop(0, "#e8c98d");
+      grad.addColorStop(1, "#c9a96e");
+      padSprCtx.shadowColor = "rgba(201,169,110,0.55)";
+      padSprCtx.shadowBlur = 14;
+      padSprCtx.fillStyle = grad;
+      rr(padSprCtx, m, m, PAD_W, PAD_H, 6);
+      padSprCtx.fill();
+      padSprCtx.shadowBlur = 0;
     }
 
     function setupCanvas() {
       cv = document.getElementById("bbCanvas");
       if (!cv) return;
       applyLayout();
-      dpr = LOW_MODE ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = W * dpr;
       cv.height = H * dpr;
       cv.style.aspectRatio = W + " / " + H;
@@ -221,6 +311,9 @@
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
+      fieldCanvas = null;
+      padSpr = null;
+      padSprCtx = null;
     }
 
     function serveBall() {
@@ -247,7 +340,6 @@
       px = W / 2;
       serveBall();
       state = "serve";
-      if (LOW_MODE) addFloater(W / 2, H / 2 - 40, "Mode Hemat Aktif", "#9ea1ad");
       updateHud();
       if (overEl) overEl.classList.remove("show");
     }
@@ -269,7 +361,7 @@
     }
 
     function addParticles(x, y, color, n) {
-      if (LOW_MODE || particles.length > 120) return;
+      if (particles.length > 150) return;
       for (var i = 0; i < n; i++) {
         var a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 180;
         particles.push({
@@ -357,8 +449,6 @@
     }
 
     function applyPowerup(pu) {
-      var info = null;
-      for (var i = 0; i < PU.length; i++) if (PU[i].t === pu.type) info = PU[i];
       if (pu.type === "life") {
         lives = Math.min(5, lives + 1);
         addFloater(pu.x, pu.y - 12, "+1 ♥", "#fa6060");
@@ -440,12 +530,12 @@
         if (!balls.length) { looseLife(); }
       }
 
-      // Trail (satu titik per frame biar ringan; low mode skip)
-      if (!LOW_MODE && state === "play" && balls.length) {
+      // Trail (1 titik/frame — ringan & tetap cantik)
+      if (state === "play" && balls.length) {
         var tx = 0, ty = 0;
         for (var t2 = 0; t2 < balls.length; t2++) { tx += balls[t2].x; ty += balls[t2].y; }
         trails.push({ x: tx / balls.length, y: ty / balls.length });
-        if (trails.length > 10) trails.shift();
+        if (trails.length > 12) trails.shift();
       } else {
         trails = [];
       }
@@ -508,13 +598,18 @@
         beep(210, 0.06, "square", 0.025);
       }
 
-      // Blok
-      for (var i = 0; i < field.length; i++) {
+      // Blok (spatial scan — hanya baris/kolom yang mungkin kena bola)
+      var bw = brickW();
+      var top = START_Y + shift();
+      var stepX = bw + GAP;
+      var r0 = Math.max(0, Math.floor((ball.y - BALL_R - top - BRICK_H) / UNIT_H));
+      var r1 = Math.min(field.length - 1, Math.ceil((ball.y + BALL_R - top) / UNIT_H));
+      var c0 = Math.max(0, Math.floor((ball.x - BALL_R - MARGIN) / stepX));
+      var c1 = Math.min(COLS - 1, Math.floor((ball.x + BALL_R - MARGIN) / stepX));
+      for (var i = r0; i <= r1; i++) {
         var sy = rowY(i);
-        if (sy + BRICK_H < 0) continue;
         var row = field[i];
-        var bw = brickW();
-        for (var c = 0; c < COLS; c++) {
+        for (var c = c0; c <= c1; c++) {
           var cell = row.cells[c];
           if (!cell) continue;
           var rx = MARGIN + c * (bw + GAP);
@@ -534,9 +629,10 @@
           else { ball.x = rx + bw + BALL_R; if (ball.vx < 0) ball.vx = -ball.vx; }
 
           var color = cell.gold ? "#c9a96e" : cell.max === 3 ? "#e560fa" : cell.max === 2 ? "#34d399" : "#60a5fa";
+          var broken = false;
           cell.hp--;
-          addParticles(cx, cy, color, cell.gold ? 8 : 4);
           if (cell.hp <= 0) {
+            broken = true;
             row.cells[c] = null;
             spawnPowerup(cx, ry + BRICK_H / 2);
             alive--;
@@ -562,6 +658,9 @@
           } else {
             beep(180, 0.05, "square", 0.02);
           }
+          addParticles(cx, cy, color, cell.gold ? 8 : 4);
+          patchBrick(i, c);
+          if (broken) addParticles(cx, cy, color, 4);
           break;
         }
       }
@@ -583,16 +682,6 @@
         ctx.translate((Math.random() - 0.5) * shakeAmp, (Math.random() - 0.5) * shakeAmp);
       }
 
-      // Grid subtle
-      if (!LOW_MODE) {
-        ctx.strokeStyle = "rgba(255,255,255,0.03)";
-        ctx.lineWidth = 1;
-        for (var gx = 0; gx <= COLS; gx++) {
-          var lx = MARGIN + gx * (brickW() + GAP);
-          ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H); ctx.stroke();
-        }
-      }
-
       // Trail bola
       for (var t = 0; t < trails.length; t++) {
         var tr = trails[t];
@@ -604,53 +693,15 @@
       }
       ctx.globalAlpha = 1;
 
-      // Brik
-      var bw = brickW();
-      for (var i = 0; i < field.length; i++) {
-        var sy = rowY(i);
-        if (sy > H || sy + BRICK_H < 0) continue;
-        var row = field[i];
-        for (var c = 0; c < COLS; c++) {
-          var cell = row.cells[c];
-          if (!cell) continue;
-          var rx = MARGIN + c * (bw + GAP);
-          var color = cell.gold ? "#c9a96e" : cell.max === 3 ? "#e560fa" : cell.max === 2 ? "#34d399" : "#60a5fa";
-          ctx.fillStyle = color;
-          var alpha = 0.4 + (0.6 * cell.hp / cell.max);
-          ctx.globalAlpha = alpha;
-          roundRect(rx, sy, bw, BRICK_H, 3);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          if (!LOW_MODE) {
-            ctx.fillStyle = "rgba(255,255,255,0.18)";
-            roundRect(rx + 2, sy + 1, bw - 4, 3, 2);
-            ctx.fill();
-          }
-          if (mode === "numbered" && !cell.gold) {
-            ctx.font = "800 " + Math.max(11, Math.min(16, bw * 0.32)) + "px 'SF Pro Display', sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = "rgba(0,0,0,0.45)";
-            ctx.fillText(String(cell.hp), rx + bw / 2 + 1, sy + BRICK_H / 2 + 1);
-            ctx.fillStyle = "#fff";
-            ctx.fillText(String(cell.hp), rx + bw / 2, sy + BRICK_H / 2);
-            ctx.textBaseline = "alphabetic";
-          }
-        }
+      // Field (offscreen cache — 1 blit, gak digambar ulang per brik)
+      if (fieldCanvas) {
+        ctx.drawImage(fieldCanvas, 0, 0, W, H);
       }
 
-      // Paddle
-      var padGrad = ctx.createLinearGradient(px - PAD_W / 2, padY(), px + PAD_W / 2, padY() + PAD_H);
-      padGrad.addColorStop(0, "#e8c98d");
-      padGrad.addColorStop(1, "#c9a96e");
-      ctx.fillStyle = padGrad;
-      if (!LOW_MODE) {
-        ctx.shadowColor = "rgba(201,169,110,0.55)";
-        ctx.shadowBlur = 14;
-      }
-      roundRect(px - PAD_W / 2, padY(), PAD_W, PAD_H, 6);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      // Paddle sprite
+      ensurePadSprite();
+      var m = 20;
+      ctx.drawImage(padSpr, Math.round(px - PAD_W / 2 - m), padY() - m, PAD_W + 2 * m, PAD_H + 2 * m);
 
       // Powerups
       ctx.font = "700 13px 'SF Pro Display', sans-serif";
@@ -725,7 +776,7 @@
       var w = tw + fs;
       var h = fs + 12;
       ctx.fillStyle = "rgba(6,8,14,0.8)";
-      roundRect(x - w / 2, y - h / 2, w, h, 10);
+      rr(ctx, x - w / 2, y - h / 2, w, h, 10);
       ctx.fill();
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = color;
@@ -736,16 +787,6 @@
       ctx.fillText(text, x, y);
       ctx.shadowBlur = 0;
       ctx.textBaseline = "alphabetic";
-    }
-
-    function roundRect(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
     }
 
     function frame(ts) {
