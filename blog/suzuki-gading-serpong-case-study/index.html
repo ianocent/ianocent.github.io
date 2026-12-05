@@ -23,14 +23,14 @@
   <meta name="twitter:description" content="Case study: official Suzuki dealer digital presence for Gading Serpong Tangerang — four sales handles (Vira, Kiki, Cinta, Singgih), WhatsApp integration, simulasi kredit, local SEO.">
   <meta name="twitter:image" content="https://vira-suzukigadingserpong.com/assets/img/newPromo.jpeg">
   <title>Suzuki Gading Serpong Dealer Website Case Study — Dwi Rianto (ianocent)</title>
-  <link rel="icon" href="../assets/img/logo.png" type="image/x-icon">
+  <link rel="icon" href="../../assets/img/logo.png" type="image/x-icon">
   <link rel="canonical" href="https://ianocent.github.io/blog/suzuki-gading-serpong-case-study/">
   <link rel="preconnect" href="https://vira-suzukigadingserpong.com">
   <link rel="dns-prefetch" href="https://vira-suzukigadingserpong.com">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SF-Pro-Display-Medium.woff2" crossorigin>
   <link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
   <style>
-@font-face{font-family:'SF Pro Display';src:url('../../fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
+@font-face{font-family:'SF Pro Display';src:url('../../assets/fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --bg: #1e1e24; --surface: rgba(24,27,36,0.85); --surface2: rgba(17,19,24,0.55);
@@ -51,6 +51,11 @@
     .meta { font-size: 0.8rem; color: var(--text2); margin-bottom: 2rem; display: flex; gap: 1rem; }
     .meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
     .hero-img { width: 100%; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 2rem; }
+    .dealer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.25rem 0 2rem; }
+    .dealer-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,0.025); }
+    .dealer-card img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-bottom: 1px solid var(--line); }
+    .dealer-card a { display: block; color: var(--gold); text-decoration: none; font-size: 0.82rem; font-weight: 600; padding: 0.65rem 0.8rem; }
+    .dealer-card a:hover { background: rgba(201,169,110,0.06); }
     h2 { font-size: 1.3rem; font-weight: 600; margin: 2rem 0 0.75rem; color: var(--gold); }
     h3 { font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
     p { margin-bottom: 1rem; color: var(--text2); }
@@ -66,7 +71,7 @@
     .back { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--gold); text-decoration: none; font-size: 0.85rem; margin-top: 2rem; }
     .back:hover { text-decoration: underline; }
     footer { text-align: center; padding: 2rem 0; color: var(--text3); font-size: 0.75rem; border-top: 1px solid var(--line); margin-top: 2rem; }
-    @media (max-width: 600px) { .img-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .img-grid, .dealer-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -83,11 +88,31 @@
       <span><i class="bx bx-calendar"></i> August 2026</span>
     </div>
 
-    <img class="hero-img" src="https://vira-suzukigadingserpong.com/assets/img/newPromo.jpeg" alt="Promo Suzuki Gading Serpong 2026 — Dealer Suzuki Tangerang" loading="lazy">
+    <img class="hero-img" src="../../assets/img/suzuki-vira/background.webp" alt="Promo Suzuki Gading Serpong 2026 — Dealer Suzuki Tangerang" loading="lazy">
 
     <p><b>Suzuki Gading Serpong</b> is an official Suzuki dealer network in Tangerang — part of PT. Buana Indomobil Trada. I manage its digital presence across multiple sales handles: <a class="inline" href="https://vira-suzukigadingserpong.com" target="_blank" rel="noopener">Vira</a> (vira-suzukigadingserpong.com), <a class="inline" href="https://suzukibuanaindomobiltrada.com" target="_blank" rel="noopener">Kiki</a> (suzukibuanaindomobiltrada.com), <a class="inline" href="https://dealersuzukigadingserpong.com" target="_blank" rel="noopener">Cinta</a> (dealersuzukigadingserpong.com), and <a class="inline" href="https://showroommobilsuzukigadingserpong.com" target="_blank" rel="noopener">Singgih</a> (showroommobilsuzukigadingserpong.com) — their content, and their search visibility.</p>
 
     <p>This case study covers how the sites are built, what I maintain day-to-day, and how local search traffic for <b>Suzuki Gading Serpong</b> keywords is growing — no WordPress, no templates, fully hand-coded.</p>
+
+    <h2>Four Sales Handles, One Local Dealer Network</h2>
+    <div class="dealer-grid">
+      <div class="dealer-card">
+        <img src="../../assets/img/suzuki-vira/bukti5.webp" alt="Vira Suzuki Gading Serpong website showcase" loading="lazy">
+        <a href="https://vira-suzukigadingserpong.com" target="_blank" rel="noopener">Vira · Suzuki Gading Serpong <i class="bx bx-right-arrow-alt"></i></a>
+      </div>
+      <div class="dealer-card">
+        <img src="../../assets/img/suzuki-kiki/bukti1.webp" alt="Kiki Suzuki Tangerang website showcase" loading="lazy">
+        <a href="https://suzukibuanaindomobiltrada.com" target="_blank" rel="noopener">Kiki · Suzuki Tangerang <i class="bx bx-right-arrow-alt"></i></a>
+      </div>
+      <div class="dealer-card">
+        <img src="../../assets/img/suzuki-cinta/bukti2.webp" alt="Cinta Suzuki Serpong website showcase" loading="lazy">
+        <a href="https://dealersuzukigadingserpong.com" target="_blank" rel="noopener">Cinta · Suzuki Serpong &amp; Tangsel <i class="bx bx-right-arrow-alt"></i></a>
+      </div>
+      <div class="dealer-card">
+        <img src="../../assets/img/suzuki-singgih/singgih-bukti7.webp" alt="Singgih Suzuki BSD website showcase" loading="lazy">
+        <a href="https://showroommobilsuzukigadingserpong.com" target="_blank" rel="noopener">Singgih · Suzuki Gading Serpong <i class="bx bx-right-arrow-alt"></i></a>
+      </div>
+    </div>
 
     <h2>Tech Stack</h2>
     <p>
@@ -103,10 +128,12 @@
     <p>The core of the site is the promo catalog — <b>Ertiga Hybrid, XL7, Jimny, Grand Vitara, Fronx, and New Carry Pick Up</b> — each with its own offer card: DP ringan, cicilan ringan, diskon, bonus aksesoris, and tukar tambah.</p>
 
     <div class="img-grid">
-      <img src="https://vira-suzukigadingserpong.com/assets/img/jimny.png" alt="Suzuki Jimny promo — Suzuki Gading Serpong" loading="lazy">
-      <img src="https://vira-suzukigadingserpong.com/assets/img/suzuki-xl7.jpg" alt="Suzuki XL-7 promo — Suzuki Gading Serpong" loading="lazy">
-      <img src="https://vira-suzukigadingserpong.com/assets/img/suzuki-fronx.jpg" alt="Suzuki Fronx promo — Dealer Suzuki Tangerang" loading="lazy">
-      <img src="https://vira-suzukigadingserpong.com/assets/img/carry-pickup.jpg" alt="New Carry Pick Up promo — Suzuki Gading Serpong" loading="lazy">
+      <img src="../../assets/img/suzuki-singgih/singgih-jimny-bsd.webp" alt="Suzuki Jimny promo — Suzuki Gading Serpong" loading="lazy">
+      <img src="../../assets/img/suzuki-kiki/kiki-fronx-tangerang.webp" alt="Suzuki Fronx promo — Suzuki Tangerang" loading="lazy">
+      <img src="../../assets/img/suzuki-cinta/salsa-ertiga-serpong.webp" alt="Suzuki Ertiga Hybrid promo — Suzuki Gading Serpong" loading="lazy">
+      <img src="../../assets/img/suzuki-cinta/salsa-grand-vitara-serpong.webp" alt="Suzuki Grand Vitara promo — Suzuki Gading Serpong" loading="lazy">
+      <img src="../../assets/img/suzuki-cinta/salsa-xl7-serpong.webp" alt="Suzuki XL7 promo — Suzuki Gading Serpong" loading="lazy">
+      <img src="../../assets/img/suzuki-vira/background.webp" alt="Suzuki Carry Pickup promo — Suzuki Tangerang" loading="lazy">
     </div>
 
     <h3>2. WhatsApp Sales Integration</h3>

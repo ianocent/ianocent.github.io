@@ -19,12 +19,12 @@
   <meta name="twitter:title" content="Landing Page Generator — Dwi Rianto (ianocent)">
   <meta name="twitter:description" content="Generate landing pages for any business from client style templates.">
   <title>Landing Page Generator — Dwi Rianto (ianocent)</title>
-  <link rel="icon" href="../assets/img/logo.png" type="image/x-icon">
+  <link rel="icon" href="../../assets/img/logo.png" type="image/x-icon">
   <link rel="canonical" href="https://ianocent.github.io/blog/landing-generator/">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SF-Pro-Display-Medium.woff2" crossorigin>
   <link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
   <style id="genScroll">
-@font-face{font-family:'SF Pro Display';src:url('../../fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}</style>
+@font-face{font-family:'SF Pro Display';src:url('../../assets/fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}</style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -875,7 +875,7 @@ nav ul a:hover { color: var(--accent); }
 .sec { padding: 80px 0; }
 .card { border: 1px solid #ececec; border-radius: 16px; padding: 1.5rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.04); transition: .25s; }
 .card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(0,0,0,.09); }
-.card .tag { display: inline-block; font-size: .68rem; font-weight: 700; color: #fff; border-radius: 20px; padding: .25rem .8rem; margin-bottom: .9rem; }
+.card .tag { display: inline-block; font-size: .68rem; font-weight: 700; color: #fff; border-radius: 20px; padding: .42rem 1rem; margin-bottom: 1rem; }
 .card h3 { margin-bottom: .45rem; }
 .card p { font-size: .87rem; color: #666; }
 .c-img { height: 150px; width: calc(100% + 3rem); margin: -1.5rem -1.5rem 1.1rem; object-fit: cover; border-radius: 16px 16px 0 0; }
@@ -891,6 +891,86 @@ nav ul a:hover { color: var(--accent); }
 .cta h2 { max-width: 24ch; margin: 0 auto 1.4rem; }
 footer { background: #0e0e0e; color: #8b8b8b; text-align: center; padding: 1.7rem; font-size: .8rem; }
 @media (max-width: 760px) { .steps, .feats .wrap { grid-template-columns: 1fr; } .topbar ul { display: none; } .btn-s { margin-left: 0; margin-top: .6rem; } }
+`;
+      if (s.slug === "vira") css += `
+nav { position: sticky; top: 0; background: rgba(10, 10, 10, .92); backdrop-filter: blur(8px); padding: .9rem 0; z-index: 5; }
+.nav-in { display: flex; justify-content: space-between; align-items: center; }
+.brand { font-weight: 800; color: #fff; }
+.brand i { color: var(--accent); }
+nav ul { display: flex; gap: 1.3rem; list-style: none; color: #d6d6d6; font-size: .9rem; align-items: center; }
+nav ul a:hover { color: var(--accent); }
+.topbar { background: var(--dark); color: #fff; padding: .9rem 0; }
+.topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .85rem; }
+.topbar .brand i { color: var(--accent); }
+.topbar ul { display: flex; gap: 1.4rem; list-style: none; }
+.topbar ul a:hover { color: var(--accent); }
+.topbar .cta-btn { background: var(--accent); color: #fff !important; padding: .5rem 1.2rem; border-radius: 50px; }
+.hero { padding: 130px 0 110px; background: linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.78)), ${heroBg} center/cover; color: #fff; text-align: center; position: relative; }
+.hero h1 { font-size: clamp(1.9rem, 4.6vw, 2.8rem); margin-bottom: 1.1rem; text-shadow: 0 2px 24px rgba(0,0,0,.4); }
+.hero h1 span { color: var(--accent); }
+.hero p { max-width: 56ch; margin: 0 auto 2rem; color: #d6d6d6; font-size: 1.02rem; }
+.hero .hero-body { align-items: center; }
+.btn-p { background: var(--accent); color: #fff; }
+.btn-s { border: 2px solid #fff; color: #fff; margin-left: .6rem; background: rgba(255,255,255,.06); }
+.sec { padding: 80px 0; }
+.card { border: 1px solid #ececec; border-radius: 16px; padding: 1.5rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.04); transition: .25s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(0,0,0,.09); }
+.card .tag { display: inline-block; font-size: .68rem; font-weight: 700; color: #fff; border-radius: 20px; padding: .42rem 1rem; margin-bottom: 1rem; }
+.card h3 { margin-bottom: .45rem; }
+.card p { font-size: .87rem; color: #666; }
+.c-img { height: 150px; width: calc(100% + 3rem); margin: -1.5rem -1.5rem 1.1rem; object-fit: cover; border-radius: 16px 16px 0 0; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; text-align: center; }
+.steps b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; margin: 0 auto .7rem; font-size: 1.05rem; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.steps h3 { margin-bottom: .35rem; }
+.steps p { color: #6b7280; font-size: .87rem; max-width: 30ch; margin: 0 auto; }
+.feats { background: var(--dark); color: #fff; padding: 2rem 0; }
+.feats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center; }
+.feats b { display: block; color: var(--gold); margin-bottom: .15rem; font-size: 1.02rem; }
+.feats span { font-size: .78rem; color: #c9c9c9; }
+.cta { background: var(--dark); color: #fff; text-align: center; padding: 80px 0; }
+.cta h2 { max-width: 24ch; margin: 0 auto 1.4rem; }
+footer { background: #0e0e0e; color: #8b8b8b; text-align: center; padding: 1.7rem; font-size: .8rem; }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .menu { display: none; } .menu.open { display: flex; flex-direction: column; gap: 1rem; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid #eee; padding: 1rem 1.4rem; z-index: 10; } .burger { display: block; } }
+`;
+      if ( s.slug === "vira") css += `
+nav { position: sticky; top: 0; background: rgba(10, 10, 10, .92); backdrop-filter: blur(8px); padding: .9rem 0; z-index: 5; }
+.nav-in { display: flex; justify-content: space-between; align-items: center; }
+.brand { font-weight: 800; color: #fff; }
+.brand i { color: var(--accent); }
+nav ul { display: flex; gap: 1.3rem; list-style: none; color: #d6d6d6; font-size: .9rem; align-items: center; }
+nav ul a:hover { color: var(--accent); }
+.topbar { background: var(--dark); color: #fff; padding: .9rem 0; }
+.topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .85rem; }
+.topbar .brand i { color: var(--accent); }
+.topbar ul { display: flex; gap: 1.4rem; list-style: none; }
+.topbar ul a:hover { color: var(--accent); }
+.topbar .cta-btn { background: var(--accent); color: #fff !important; padding: .5rem 1.2rem; border-radius: 50px; }
+.hero { padding: 130px 0 110px; background: linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.78)), ${heroBg} center/cover; color: #fff; text-align: center; position: relative; }
+.hero h1 { font-size: clamp(1.9rem, 4.6vw, 2.8rem); margin-bottom: 1.1rem; text-shadow: 0 2px 24px rgba(0,0,0,.4); }
+.hero h1 span { color: var(--accent); }
+.hero p { max-width: 56ch; margin: 0 auto 2rem; color: #d6d6d6; font-size: 1.02rem; }
+.hero .hero-body { align-items: center; }
+.btn-p { background: var(--accent); color: #fff; }
+.btn-s { border: 2px solid #fff; color: #fff; margin-left: .6rem; background: rgba(255,255,255,.06); }
+.sec { padding: 80px 0; }
+.card { border: 1px solid #ececec; border-radius: 16px; padding: 1.5rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.04); transition: .25s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(0,0,0,.09); }
+.card .tag { display: inline-block; font-size: .68rem; font-weight: 700; color: #fff; border-radius: 20px; padding: .42rem 1rem; margin-bottom: 1rem; }
+.card h3 { margin-bottom: .45rem; }
+.card p { font-size: .87rem; color: #666; }
+.c-img { height: 150px; width: calc(100% + 3rem); margin: -1.5rem -1.5rem 1.1rem; object-fit: cover; border-radius: 16px 16px 0 0; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; text-align: center; }
+.steps b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; margin: 0 auto .7rem; font-size: 1.05rem; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.steps h3 { margin-bottom: .35rem; }
+.steps p { color: #6b7280; font-size: .87rem; max-width: 30ch; margin: 0 auto; }
+.feats { background: var(--dark); color: #fff; padding: 2rem 0; }
+.feats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center; }
+.feats b { display: block; color: var(--gold); margin-bottom: .15rem; font-size: 1.02rem; }
+.feats span { font-size: .78rem; color: #c9c9c9; }
+.cta { background: var(--dark); color: #fff; text-align: center; padding: 80px 0; }
+.cta h2 { max-width: 24ch; margin: 0 auto 1.4rem; }
+footer { background: #0e0e0e; color: #8b8b8b; text-align: center; padding: 1.7rem; font-size: .8rem; }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .menu { display: none; } .menu.open { display: flex; flex-direction: column; gap: 1rem; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid #eee; padding: 1rem 1.4rem; z-index: 10; } .burger { display: block; } }
 `;
       if (s.slug === "kiki") css += `
 .topbar { background: var(--accent); color: #fff; font-size: .8rem; padding: .55rem 0; }
@@ -953,10 +1033,6 @@ nav ul a:hover { color: var(--gold); }
 .float { position: absolute; left: -.8rem; bottom: 1.3rem; background: #fff; border-radius: 12px; padding: .75rem 1.1rem; box-shadow: 0 12px 32px rgba(15, 23, 42, .16); }
 .float b { font-size: 1.05rem; color: var(--accent); }
 .float small { color: #5b6b7b; font-size: .75rem; }
-.feats { background: var(--dark); color: #fff; padding: 2rem 0; }
-.feats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center; }
-.feats b { display: block; color: var(--gold); margin-bottom: .15rem; }
-.feats span { font-size: .78rem; color: #cdd7ee; }
 .sec { padding: 80px 0; background: #fff; }
 .sec-head h2 { color: var(--accent); font-weight: 800; }
 .card { border: 1px solid #e6ecf8; border-radius: 14px; padding: 1.5rem; background: var(--bg); transition: .25s; }
@@ -984,11 +1060,14 @@ nav ul a:hover { color: var(--deep); }
 .badge { background: var(--soft); color: var(--accent); }
 .hero h1 { font-size: clamp(1.9rem, 4.2vw, 2.5rem); font-weight: 800; color: #14241c; margin-bottom: 1rem; }
 .hero h1 span { color: var(--deep); }
-.hero p { color: #5c6f63; max-width: 52ch; margin-bottom: 1.7rem; font-size: 1rem; }
+.hero p { color: #5b6b7b; max-width: 52ch; margin-bottom: 1.7rem; font-size: 1rem; }
 .btn-ghost { border: 2px solid var(--accent); color: var(--accent); margin-left: .6rem; background: transparent; box-shadow: none; }
 .btn-ghost:hover { background: var(--accent); color: #fff; }
 .hero-media { position: relative; background: var(--soft); border-radius: 20px; height: 280px; display: grid; place-items: center; color: var(--deep); font-size: 4.2rem; overflow: hidden; }
 .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+.float { position: absolute; left: -.8rem; bottom: 1.3rem; background: #fff; border-radius: 12px; padding: .75rem 1.1rem; box-shadow: 0 12px 32px rgba(15, 23, 42, .16); }
+.float b { font-size: 1.05rem; color: var(--accent); }
+.float small { color: #5b6b7b; font-size: .75rem; }
 .sec { padding: 80px 0; background: #fff; }
 .sec-head h2 { color: #14241c; font-weight: 800; }
 .card { border: 1px solid var(--soft); border-radius: 18px; padding: 1.5rem; background: var(--bg); transition: .25s; }
@@ -1106,6 +1185,7 @@ Konfigurasi umum di generator: topbar (auto/on/off + teks kiri-kanan), footer cu
 - File: index.html, assets/css/style.css, assets/js/main.js, gambar di assets/img/.
 - Tombol WhatsApp wajib https://wa.me/<nomor>?text=<urlencoded>.
 - Gambar: path relatif assets/img/. Hero bg di CSS .hero pakai url('assets/img/hero.jpg').
+- Style lain: hero-media bisa diisi <img src="assets/img/hero.jpg">.
 - SEO: title/description/canonical di <head> — update keyword sesuai bisnis.
 - Mobile: burger menu (class .menu.open, di main.js), grid collapse 1 kolom.
 - Reveal animasi: class .r + .r.v via IntersectionObserver (sudah di main.js).

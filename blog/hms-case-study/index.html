@@ -22,12 +22,12 @@
   <meta name="twitter:description" content="Case study: HMS Anyaman by Dwi Rianto. Fullstack, 186 tables, RBAC, OTA, Laravel → Node.js migration.">
   <meta name="twitter:image" content="https://ianocent.github.io/assets/img/2. dashboard-view.png">
   <title>HMS Anyaman Case Study — Dwi Rianto (ianocent)</title>
-  <link rel="icon" href="../assets/img/logo.png" type="image/x-icon">
+  <link rel="icon" href="../../assets/img/logo.png" type="image/x-icon">
   <link rel="canonical" href="https://ianocent.github.io/blog/hms-case-study/">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SF-Pro-Display-Medium.woff2" crossorigin>
   <link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
   <style>
-@font-face{font-family:'SF Pro Display';src:url('../../fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
+@font-face{font-family:'SF Pro Display';src:url('../../assets/fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --bg: #1e1e24; --surface: rgba(24,27,36,0.85); --surface2: rgba(17,19,24,0.55);
@@ -80,12 +80,16 @@
       <span><i class="bx bx-calendar"></i> July 2026</span>
     </div>
 
-    <img class="hero-img" src="../assets/img/dw/idx-2. dashboard-view.webp" alt="HMS Anyaman dashboard showing revenue charts and statistics" loading="lazy">
+    <img class="hero-img" src="../../assets/img/hms/login.png" alt="HMS Anyaman dashboard showing revenue charts and statistics" loading="lazy">
 
     <p><b>HMS Anyaman</b> is a full-featured Hotel Management System I built and maintained over ~2 years. It covers the complete hotel operations lifecycle — from room booking and front desk management to housekeeping scheduling, dynamic rate optimization, event management, and financial reporting.</p>
 
     <p>In this case study, I walk through the architecture, key technical decisions, the recent backend migration from Laravel to Node.js, and lessons learned from building a system with <b>186 database tables</b> and <b>80+ API endpoints</b>.</p>
 
+    <h2>Summary Preview</h2>
+    <p>Hotel Management System with Booking Engine included Loyalty Module, Guest Portal and Pre-Register.</p>
+    <img class="hero-img" src="../../assets/img/hms/3hms-booking-preregister.jpeg" alt="HMS Anyaman pre-check-in process" loading="lazy">
+    
     <h2>Tech Stack</h2>
     <p>
       <span class="tag">Next.js</span> <span class="tag">React.js</span> <span class="tag">Laravel</span>
@@ -101,16 +105,16 @@
     <p>The core booking engine handles reservation creation, modification, cancellation, and check-in/check-out workflows. It supports <b>drag-and-drop room assignment</b> on a visual floor plan, making it intuitive for front desk staff to manage room availability in real-time.</p>
 
     <div class="img-grid">
-      <img src="../assets/img/dw/idx-7. room-availability-move-rsv-dragndrop.webp" alt="Room availability with drag and drop" loading="lazy">
-      <img src="../assets/img/dw/idx-5. folio-listing-frontdesk.webp" alt="Front desk folio listing" loading="lazy">
+      <img src="../../assets/img/dw/idx-7. room-availability-move-rsv-dragndrop.webp" alt="Room availability with drag and drop" loading="lazy">
+      <img src="../../assets/img/dw/idx-5. folio-listing-frontdesk.webp" alt="Front desk folio listing" loading="lazy">
     </div>
 
     <h3>2. Housekeeping Management</h3>
     <p>A dedicated housekeeping module tracks room status (clean, dirty, inspected, out-of-order), assigns cleaning tasks to staff, and logs room status history. The scheduler provides a timeline view for coordinating housekeeping shifts.</p>
 
     <div class="img-grid">
-      <img src="../assets/img/dw/idx-16. housekeeping-scheduler-list.webp" alt="Housekeeping scheduler list" loading="lazy">
-      <img src="../assets/img/dw/idx-18. event-management-timeline.webp" alt="Event management timeline" loading="lazy">
+      <img src="../../assets/img/dw/idx-16. housekeeping-scheduler-list.webp" alt="Housekeeping scheduler list" loading="lazy">
+      <img src="../../assets/img/dw/idx-18. event-management-timeline.webp" alt="Event management timeline" loading="lazy">
     </div>
 
     <h3>3. Dynamic Rate Management</h3>
@@ -129,7 +133,7 @@
   }]
 }</pre>
 
-    <img src="../assets/img/dw/idx-20. role-management.webp" alt="Role management interface showing permission settings" style="width:100%;border-radius:8px;border:1px solid var(--line);margin:1rem 0;" loading="lazy">
+    <img src="../../assets/img/dw/idx-20. role-management.webp" alt="Role management interface showing permission settings" style="width:100%;border-radius:8px;border:1px solid var(--line);margin:1rem 0;" loading="lazy">
 
     <h3>5. OTA Integration</h3>
     <p>Integrated with <b>STAAH</b> (an OTA channel manager) to synchronize room inventory and rates across multiple booking platforms. The integration ensures that when a booking is made on any connected OTA, the system updates availability in real-time to prevent overbooking.</p>
@@ -138,8 +142,8 @@
     <p>Real-time dashboards display key metrics: revenue, occupancy rates, ADR, RevPAR, and booking trends. The reporting module covers profit &amp; loss statements, trial balance reports, and market segment analysis.</p>
 
     <div class="img-grid">
-      <img src="../assets/img/dw/idx-19. booking-engine-analytics.webp" alt="Booking engine analytics" loading="lazy">
-      <img src="../assets/img/dw/idx-1. multiple-properties.webp" alt="Multi-property management" loading="lazy">
+      <img src="../../assets/img/dw/idx-19. booking-engine-analytics.webp" alt="Booking engine analytics" loading="lazy">
+      <img src="../../assets/img/dw/2. dashboard-view.webp" alt="Multi-property management" loading="lazy">
     </div>
 
     <h2>Backend Migration: Laravel → Node.js</h2>
