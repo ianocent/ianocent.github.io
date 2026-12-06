@@ -58,22 +58,28 @@ requestAnimationFrame(cursorLoop);
 
 const scrollerEl = document.getElementById("page-scroll");
 const isMobileLayout = () => window.matchMedia("(max-width: 768px)").matches;
+const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+function isAnime() { return document.documentElement.getAttribute("data-style") === "anime"; }
+function reducedMotion() { return motionMedia; }
 
 function getScrollTop() {
+  if (isAnime() && scrollerEl) return scrollerEl.scrollTop;
   return isMobileLayout() || !scrollerEl
     ? window.scrollY || document.documentElement.scrollTop
     : scrollerEl.scrollTop;
 }
 function getScrollMax() {
+  if (isAnime() && scrollerEl) return scrollerEl.scrollHeight - scrollerEl.clientHeight;
   return isMobileLayout() || !scrollerEl
     ? document.documentElement.scrollHeight - window.innerHeight
     : scrollerEl.scrollHeight - scrollerEl.clientHeight;
 }
 function scrollToTarget(top) {
-  if (isMobileLayout()) {
-    window.scrollTo({ top, behavior: "smooth" });
+  const behavior = isAnime() && reducedMotion().matches ? "auto" : "smooth";
+  if (!isAnime() && isMobileLayout()) {
+    window.scrollTo({ top, behavior });
   } else {
-    scrollerEl.scrollTo({ top, behavior: "smooth" });
+    scrollerEl.scrollTo({ top, behavior });
   }
 }
 function getOffsetTopFor(el) {
@@ -136,6 +142,24 @@ document.querySelectorAll(".r, .slide").forEach((el) => io.observe(el));
 
 // rAF-throttled: max 1x style write per frame walau scroll event nge-fire puluhan kali
 let scrollScheduled = false;
+function resetKinetic() {
+  document.querySelectorAll(".slide[data-kinetic]").forEach((el) => {
+    el.removeAttribute("data-kinetic");
+    el.style.removeProperty("--kinetic-y");
+  });
+}
+function applyKinetic() {
+  // Native scroll only; called inside one rAF, never self-scheduling idle.
+  if (!scrollerEl || !isAnime() || reducedMotion().matches) { resetKinetic(); return; }
+  const viewportHeight = scrollerEl.clientHeight || window.innerHeight;
+  sections.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    const progress = (viewportHeight - rect.top) / (viewportHeight + rect.height);
+    const shift = Math.max(-12, Math.min(12, (progress - 0.5) * 24));
+    el.setAttribute("data-kinetic", "active");
+    el.style.setProperty("--kinetic-y", shift.toFixed(2) + "px");
+  });
+}
 function handleScroll() {
   if (scrollScheduled) return;
   scrollScheduled = true;
@@ -146,7 +170,15 @@ function handleScroll() {
     if (nav) nav.classList.toggle("scrolled", y > 20);
     // Progress bar — scaleX, bukan width (ga picu layout)
     const max = getScrollMax();
-    if (bar) bar.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
+    const ratio = max > 0 ? Math.min(y / max, 1) : 0;
+    if (bar && isAnime()) {
+      // Anime gauge is a vertical ink rail: fill on the Y axis.
+      bar.style.transform = "scaleY(" + ratio + ")";
+    } else if (bar) {
+      bar.style.transform = "scaleX(" + ratio + ")";
+    }
+    if (isAnime()) applyKinetic();
+    if (isAnime()) updateAnimeRail();
   });
 }
 
@@ -156,6 +188,10 @@ if (scrollerEl) scrollerEl.addEventListener("scroll", handleScroll, { passive: t
 // where #page-scroll becomes position:static/overflow:visible).
 window.addEventListener("scroll", handleScroll, { passive: true });
 window.addEventListener("resize", handleScroll, { passive: true });
+motionMedia.addEventListener?.("change", () => {
+  if (!isAnime()) return;
+  if (reducedMotion().matches) resetKinetic(); else handleScroll();
+});
 
 // Drawer (mobile hamburger menu) — defined before the anchor click handler
 // below so closeDrawer() is unambiguously available when links are clicked.
@@ -184,8 +220,73 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
   });
 });
 
+// ── ANIME CHAPTER RAIL ──
+// Injected only for the anime style; classic never creates these nodes.
+const ANIME_CHAPTER_LABELS = {
+  home: "Prologue",
+  about: "About",
+  gallery: "Gallery",
+  skills: "Skills",
+  workflow: "Process",
+  services: "Services",
+  portfolio: "Work",
+  statistic: "Stats",
+  contact: "Contact",
+};
+var animeRail = null;
+
+function setupAnimeRail() {
+  if (!isAnime()) return;
+  const clip = document.getElementById("page-clip");
+  if (!clip || clip.querySelector(".anime-rail")) return;
+  const rail = document.createElement("nav");
+  rail.className = "anime-rail";
+  rail.setAttribute("aria-label", "Chapters");
+  const head = document.createElement("span");
+  head.className = "anime-rail-head";
+  head.textContent = "CH";
+  rail.appendChild(head);
+  Array.from(sections).forEach((section, index) => {
+    const id = section.id;
+    if (!id) return;
+    const link = document.createElement("a");
+    link.className = "anime-rail-item";
+    link.href = "#" + id;
+    link.dataset.chapter = id;
+    const num = id === "home" ? "00" : String(index + 1).padStart(2, "0");
+    link.innerHTML = "<b>" + num + "</b><em>" + (ANIME_CHAPTER_LABELS[id] || id) + "</em>";
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      scrollToTarget(getOffsetTopFor(section));
+      if (typeof closeDrawer === "function") closeDrawer();
+    });
+    rail.appendChild(link);
+  });
+  clip.appendChild(rail);
+  animeRail = rail;
+  updateAnimeRail();
+}
+
+function updateAnimeRail() {
+  if (!animeRail || !scrollerEl) return;
+  const probe = scrollerEl.scrollTop + scrollerEl.clientHeight * 0.35;
+  let activeId = "";
+  Array.from(sections).forEach((section) => {
+    if (section.offsetTop <= probe) activeId = section.id;
+  });
+  animeRail.querySelectorAll(".anime-rail-item").forEach((item) => {
+    const on = item.dataset.chapter === activeId;
+    item.classList.toggle("is-active", on);
+    if (on) item.setAttribute("aria-current", "true");
+    else item.removeAttribute("aria-current");
+  });
+}
+
+setupAnimeRail();
+
 document.querySelectorAll(".magnetic").forEach((btn) => {
   btn.addEventListener("mousemove", (e) => {
+    if (isAnime()) return;
     const rect = btn.getBoundingClientRect();
     const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.25;
     const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.25;
@@ -378,6 +479,7 @@ function animateCounter(el, target) {
 
 // 2. Fungsi Utama Animasi
 function runSkillAnimations(card) {
+  if (isAnime() && reducedMotion().matches) return;
   const bar = card.querySelector(".sk-bar-fill");
   const label = card.querySelector(".sk-bar-label span:last-child");
   const targetVal = parseFloat(bar.dataset.w) * 100;
@@ -1069,6 +1171,35 @@ if (expModal) {
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  document.addEventListener("iano:style-change", function (event) {
+    const next = event.detail && event.detail.style;
+    if (!next) return;
+    const currentAnime = isAnime();
+    if ((next === "anime") !== currentAnime) window.location.reload();
+  });
+
+  // Anime uses
+  if (isAnime()) {
+    const host = document.querySelector("#gallery .wrap");
+    if (!host) return;
+    host.querySelector(".anime-gallery-grid")?.remove();
+    const grid = document.createElement("div");
+    grid.className = "anime-gallery-grid";
+    grid.setAttribute("aria-label", "Project screenshot gallery");
+    IMAGES.forEach((it) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "anime-gallery-item";
+      tile.setAttribute("aria-label", "Open " + it[1]);
+      tile.innerHTML = '<img src="' + (THUMBS[it[0]] || it[0]) + '" alt="' + it[1] + '" loading="lazy" decoding="async"><span>' + it[1] + '</span>';
+      tile.addEventListener("click", () => openLb(it[0]));
+      grid.appendChild(tile);
+    });
+    const intro = host.querySelector(".gal-intro");
+    if (intro) intro.insertAdjacentElement("afterend", grid);
+    return;
+  }
+
   const host = document.querySelector("#gallery .wrap");
   if (!host) return;
 
@@ -1239,6 +1370,7 @@ if (expModal) {
   }
 
   function frame(ts) {
+    if (isAnime()) { cancelAnimationFrame(rafId); rafId = null; return; }
     if (lastTs === null) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
@@ -1267,6 +1399,7 @@ if (expModal) {
   applyPlane(0, 0); // posisi plane dasar (wajib — CSS ga punya default transform)
   let rafId = null;
   const galleryIO = new IntersectionObserver((es) => {
+    if (isAnime()) { if (rafId) cancelAnimationFrame(rafId); rafId = null; return; }
     if (es[0].isIntersecting && !rafId) {
       lastTs = null;
       rafId = requestAnimationFrame(frame);

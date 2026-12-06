@@ -25,6 +25,7 @@
   <link rel="canonical" href="https://ianocent.github.io/blog/dashboard-expert/">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SF-Pro-Display-Medium.woff2" crossorigin>
   <link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/blog-anime.css">
   <style>
 @font-face{font-family:'SF Pro Display';src:url('../../assets/fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -589,6 +590,8 @@
 
   <div class="toast" id="toast"><i class="bx bx-check"></i><span></span></div>
 
+  <script src="../../assets/js/sakuga-folio-kinetic.js" defer></script>
+  <script src="../../assets/js/blog-anime.js" defer></script>
   <script>
   /* ============ i18n ============ */
   const T = {
@@ -1362,7 +1365,7 @@
     const v = state.view;
     const order = state.data.layout[v] || [];
     $('#widgetToggleList').innerHTML = VIEW_WIDGETS[v].map(id =>
-      `<label class="chk-row"><input type="checkbox" style="margin-right: 0.5rem;" data-w="${id}"${order.includes(id) ? ' checked' : ''}>${esc(t('w.' + id))}</label>`
+      `<label class="chk-row"><input type="checkbox" style="margin-right: 0.5rem;" data-w="${id}"${order.includes(id) ? ' checked' : ''}>${ esc(t('w.' + id))}</label>`
     ).join('');
   }
   function csvEditor(wid, key, arr, label) {

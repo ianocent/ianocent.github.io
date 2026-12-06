@@ -23,6 +23,7 @@
   <link rel="canonical" href="https://ianocent.github.io/blog/landing-generator/">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/SF-Pro-Display-Medium.woff2" crossorigin>
   <link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/blog-anime.css">
   <style id="genScroll">
 @font-face{font-family:'SF Pro Display';src:url('../../assets/fonts/SF-Pro-Display-Medium.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}</style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -890,7 +891,7 @@ nav ul a:hover { color: var(--accent); }
 .cta { background: var(--dark); color: #fff; text-align: center; padding: 80px 0; }
 .cta h2 { max-width: 24ch; margin: 0 auto 1.4rem; }
 footer { background: #0e0e0e; color: #8b8b8b; text-align: center; padding: 1.7rem; font-size: .8rem; }
-@media (max-width: 760px) { .steps, .feats .wrap { grid-template-columns: 1fr; } .topbar ul { display: none; } .btn-s { margin-left: 0; margin-top: .6rem; } }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .menu { display: none; } .menu.open { display: flex; flex-direction: column; gap: 1rem; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid #eee; padding: 1rem 1.4rem; z-index: 10; } .burger { display: block; } }
 `;
       if (s.slug === "vira") css += `
 nav { position: sticky; top: 0; background: rgba(10, 10, 10, .92); backdrop-filter: blur(8px); padding: .9rem 0; z-index: 5; }
@@ -930,9 +931,9 @@ nav ul a:hover { color: var(--accent); }
 .cta { background: var(--dark); color: #fff; text-align: center; padding: 80px 0; }
 .cta h2 { max-width: 24ch; margin: 0 auto 1.4rem; }
 footer { background: #0e0e0e; color: #8b8b8b; text-align: center; padding: 1.7rem; font-size: .8rem; }
-@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .menu { display: none; } .menu.open { display: flex; flex-direction: column; gap: 1rem; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid #eee; padding: 1rem 1.4rem; z-index: 10; } .burger { display: block; } }
+@media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .menu { display: none; } .menu.open { display: flex; flex-direction: column; gap:  1rem; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid #eee; padding: 1rem 1.4rem; z-index: 10; } .burger { display: block; } }
 `;
-      if ( s.slug === "vira") css += `
+      if (s.slug === "vira") css += `
 nav { position: sticky; top: 0; background: rgba(10, 10, 10, .92); backdrop-filter: blur(8px); padding: .9rem 0; z-index: 5; }
 .nav-in { display: flex; justify-content: space-between; align-items: center; }
 .brand { font-weight: 800; color: #fff; }

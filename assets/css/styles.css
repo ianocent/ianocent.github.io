@@ -1113,3 +1113,997 @@
     .chat-fab { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); right: 14px; }
     .chat-window { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); right: 10px; left: 10px; }
   }
+
+/* ==========================================================================
+   SAKUGA FOLIO — VOL.02
+   Anime-only manga editorial system. Every selector is scoped to
+   [data-style="anime"], so classic layout, color, and motion stay intact.
+   ========================================================================== */
+
+/* ── tokens ─────────────────────────────────────────────────────────────── */
+[data-style="anime"] {
+  --anime-ink:#17182b;
+  --anime-paper:#f2efe5;
+  --anime-panel:#fffdf7;
+  --anime-panel-2:#e6dfcf;
+  --anime-accent:#c0102f;
+  --anime-accent-2:#1e5fa8;
+  --anime-highlight:#f0c24a;
+  --anime-shadow:#c9c3ad;
+  --anime-muted:#55596b;
+  --anime-line:#777b86;
+  --anime-display:"Anton","Arial Black","Helvetica Neue",Impact,Haettenschweiler,sans-serif;
+  --anime-body:"SF Pro Display","Archivo",system-ui,sans-serif;
+  --anime-shadow-hard:6px 6px 0 var(--anime-shadow);
+  --anime-shadow-accent:6px 6px 0 var(--anime-accent);
+  --sk-card:var(--anime-panel);
+  --sk-ink:var(--anime-ink);
+  --sk-dim:var(--anime-muted);
+  --sk-soft:var(--anime-shadow);
+  --sk-pri:var(--anime-accent);
+  --sk-pri-ink:var(--anime-panel);
+  --sk-acc:var(--anime-accent);
+  --sk-track:var(--anime-line);
+  --sk-r:0px;
+  --sk-bw:2px;
+  --sk-sh:5px 5px 0 var(--anime-shadow);
+  --sk-btn-sh:var(--sk-sh);
+  --sk-btn-line:var(--anime-ink);
+  --sk-alt-sh:var(--sk-sh);
+  --sk-alt-line:var(--anime-ink);
+  --sk-tick:var(--anime-ink);
+  --sk-fill:var(--anime-accent);
+  --sk-on-pri:var(--anime-panel);
+}
+[data-style="anime"][data-theme="light"] {
+  --anime-ink:#17182b;
+  --anime-paper:#f4f0e4;
+  --anime-panel:#fffdf7;
+  --anime-panel-2:#e6dfcf;
+  --anime-accent:#b30f2d;
+  --anime-accent-2:#1e5fa8;
+  --anime-highlight:#f0c24a;
+  --anime-shadow:#c9c3ad;
+  --anime-muted:#55596b;
+  --anime-line:#777b86;
+}
+[data-style="anime"][data-theme="dark"] {
+  --anime-ink:#f6f1df;
+  --anime-paper:#101220;
+  --anime-panel:#1b1e30;
+  --anime-panel-2:#252942;
+  --anime-accent:#ff4d6d;
+  --anime-accent-2:#7db4ff;
+  --anime-highlight:#ffd166;
+  --anime-shadow:#05060c;
+  --anime-muted:#c4c7d6;
+  --anime-line:#7b8096;
+}
+
+/* ── shell + scroll root ───────────────────────────────────────────────── */
+[data-style="anime"] body {
+  background:var(--anime-paper)!important;
+  color:var(--anime-ink)!important;
+  overflow-x:clip;
+  font-family:var(--anime-body);
+}
+[data-style="anime"] ::selection { background:var(--anime-accent); color:var(--anime-panel); }
+[data-style="anime"] body::after { content:none; }
+[data-style="anime"] #bg-layer,
+[data-style="anime"] #bg-glow,
+[data-style="anime"] .cinema-frame,
+[data-style="anime"] .cinema-vignette,
+[data-style="anime"] .cinema-scanline,
+[data-style="anime"] .cinema-holes { display:none; }
+[data-style="anime"] *,
+[data-style="anime"] *::before,
+[data-style="anime"] *::after { animation-name:none!important; }
+
+[data-style="anime"] #page-clip {
+  position:fixed;
+  inset:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  width:auto; height:auto; max-width:100%; min-width:0;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-paper);
+  box-shadow:12px 12px 0 var(--anime-shadow);
+  overflow:hidden;
+  z-index:5;
+}
+[data-style="anime"] #page-scroll {
+  position:absolute; inset:0; height:100%;
+  overflow-x:hidden; overflow-y:scroll;
+  scroll-snap-type:none;
+  overscroll-behavior-y:contain;
+  counter-reset:chapter;
+  scrollbar-color:var(--anime-accent) var(--anime-paper);
+  scrollbar-width:thin;
+}
+[data-style="anime"] #page-scroll::-webkit-scrollbar { width:8px; }
+[data-style="anime"] #page-scroll::-webkit-scrollbar-track { background:var(--anime-paper); }
+[data-style="anime"] #page-scroll::-webkit-scrollbar-thumb { background:var(--anime-ink); border:2px solid var(--anime-paper); }
+
+/* progress gauge becomes a vertical ink rail in Anime mode */
+[data-style="anime"] #bar {
+  position:fixed;
+  top:14px; bottom:14px; left:14px;
+  width:5px; height:auto;
+  background:var(--anime-accent);
+  border:1px solid var(--anime-ink);
+  transform:scaleY(0);
+  transform-origin:50% 0;
+  transition:transform .12s linear;
+  z-index:30;
+}
+
+/* ── custom cursor: ink crosshair ─────────────────────────────────────── */
+[data-style="anime"] .cursor {
+  width:12px; height:12px; border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-accent); mix-blend-mode:normal;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+[data-style="anime"] .cursor.hover { width:18px; height:18px; background:var(--anime-highlight); }
+[data-style="anime"] .cursor-ring {
+  width:38px; height:38px; border:2px solid var(--anime-ink); border-radius:0;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+[data-style="anime"] .cursor-ring.hover { width:54px; height:54px; border-color:var(--anime-accent); }
+
+/* ── section shell + chapter chrome ───────────────────────────────────── */
+[data-style="anime"] .slide {
+  position:relative;
+  isolation:isolate;
+  height:auto; min-height:100svh; max-height:none;
+  display:block;
+  padding:calc(126px + env(safe-area-inset-top,0px)) clamp(18px,5vw,72px) calc(68px + env(safe-area-inset-bottom,0px));
+  border-top:3px solid var(--anime-ink);
+  background:var(--anime-paper);
+  scroll-snap-align:none;
+  overflow:visible;
+  counter-increment:chapter;
+}
+[data-style="anime"] .slide:first-of-type { border-top:none; padding-top:calc(138px + env(safe-area-inset-top,0px)); }
+[data-style="anime"] .slide::before {
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:11px;
+  background:repeating-linear-gradient(90deg,var(--anime-ink) 0 7px,transparent 7px 16px);
+  border-bottom:2px solid var(--anime-ink);
+  pointer-events:none;
+}
+[data-style="anime"] .slide:first-of-type::before { display:none; }
+[data-style="anime"] .slide::after {
+  content:"";
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:radial-gradient(circle,var(--anime-line) 0 1px,transparent 1.25px);
+  background-size:11px 11px;
+  opacity:.10;
+}
+[data-style="anime"] .wrap {
+  position:relative; z-index:1;
+  width:100%; max-width:1220px; min-width:0;
+  margin-inline:auto;
+  padding-inline:clamp(12px,3vw,32px);
+}
+[data-style="anime"] .slide > .wrap::before {
+  content:"CH " counter(chapter,decimal-leading-zero);
+  position:absolute; top:-34px; left:clamp(12px,3vw,32px);
+  display:inline-block;
+  padding:.24rem .55rem;
+  border:2px solid var(--anime-ink);
+  background:var(--anime-ink);
+  color:var(--anime-panel);
+  box-shadow:3px 3px 0 var(--anime-accent);
+  font-family:var(--anime-display); font-size:.8rem; line-height:1; letter-spacing:.12em;
+  transform:rotate(-2deg);
+  pointer-events:none;
+}
+[data-style="anime"] #home > .wrap::before { content:"PROLOGUE"; }
+[data-style="anime"] .slide > .wrap::after {
+  content:counter(chapter,decimal-leading-zero);
+  position:absolute; top:-30px; right:clamp(4px,2vw,26px);
+  font-family:var(--anime-display); font-size:clamp(4rem,10vw,8rem);
+  line-height:.7; letter-spacing:-.04em;
+  color:transparent; -webkit-text-stroke:2px var(--anime-line);
+  opacity:.35; pointer-events:none; z-index:-1;
+}
+[data-style="anime"] .slide:first-of-type > .wrap::after { display:none; }
+
+/* reveal: panel stamp in, no idle motion */
+[data-style="anime"] .r {
+  opacity:0;
+  transform:translateY(28px) rotate(-.6deg) scale(.985);
+  transition:opacity .45s ease, transform .7s cubic-bezier(.2,.9,.25,1.16);
+}
+[data-style="anime"] .r.v { opacity:1; transform:none; }
+[data-style="anime"] .r.from-left { transform:translateX(-32px) rotate(-.6deg); }
+[data-style="anime"] .r.from-right { transform:translateX(32px) rotate(.6deg); }
+[data-style="anime"] .r.from-left.v,
+[data-style="anime"] .r.from-right.v { transform:none; }
+
+/* ── typography ───────────────────────────────────────────────────────── */
+[data-style="anime"] .h2,
+[data-style="anime"] .hero-name,
+[data-style="anime"] .stat-title h3,
+[data-style="anime"] .sk-card h3,
+[data-style="anime"] .wf-card h3,
+[data-style="anime"] .w-body h3,
+[data-style="anime"] .stat-total b,
+[data-style="anime"] .kpi b,
+[data-style="anime"] .ft-logo {
+  font-family:var(--anime-display);
+  font-weight:400;
+}
+[data-style="anime"] .h2 {
+  display:inline-block;
+  padding:.10em .22em .14em;
+  margin-bottom:34px;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:8px 8px 0 var(--anime-accent);
+  font-size:clamp(2.2rem,5.1vw,4.9rem);
+  line-height:.9;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+}
+[data-style="anime"] .eyebrow {
+  display:inline-flex; align-items:center; gap:.45rem;
+  padding:.26rem .6rem;
+  margin-bottom:.65rem;
+  border:2px solid var(--anime-ink);
+  background:var(--anime-highlight);
+  color:var(--anime-ink);
+  box-shadow:3px 3px 0 var(--anime-ink);
+  font-family:var(--anime-display); font-size:.65rem; letter-spacing:.16em;
+  text-transform:uppercase;
+  transform:rotate(-1.5deg);
+}
+[data-style="anime"] .eyebrow i { font-size:.9rem; }
+
+/* ── nav + controls ───────────────────────────────────────────────────── */
+[data-style="anime"] .nav {
+  top:max(10px,env(safe-area-inset-top,0px));
+  left:max(10px,env(safe-area-inset-left,0px));
+  right:max(10px,env(safe-area-inset-right,0px));
+  height:68px;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:7px 7px 0 var(--anime-shadow);
+  backdrop-filter:none;
+}
+[data-style="anime"] .nav.scrolled { background:var(--anime-panel); border-bottom:3px solid var(--anime-ink); }
+[data-style="anime"] .logo {
+  font-family:var(--anime-display); font-size:1.4rem; letter-spacing:-.01em;
+  text-transform:lowercase; color:var(--anime-ink);
+}
+[data-style="anime"] .logo-sep { color:var(--anime-accent); }
+[data-style="anime"] .nav-list { gap:.1rem; }
+[data-style="anime"] .nav-list a {
+  border:2px solid transparent;
+  border-radius:0;
+  color:var(--anime-muted);
+  font-family:var(--anime-display); font-size:.74rem; letter-spacing:.06em;
+  padding:.34rem .62rem;
+}
+[data-style="anime"] .nav-list a:hover,
+[data-style="anime"] .nav-list a.on {
+  color:var(--anime-panel);
+  background:var(--anime-ink);
+  border-color:var(--anime-ink);
+  box-shadow:2px 2px 0 var(--anime-accent);
+}
+[data-style="anime"] .nav-cta {
+  background:var(--anime-accent)!important;
+  color:var(--anime-panel)!important;
+  border:2px solid var(--anime-ink);
+  box-shadow:3px 3px 0 var(--anime-ink);
+}
+[data-style="anime"] .theme-tgl {
+  width:36px; height:36px; margin-left:.4rem;
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-panel); color:var(--anime-ink);
+  box-shadow:2px 2px 0 var(--anime-shadow);
+}
+[data-style="anime"] .theme-tgl:hover { color:var(--anime-panel); background:var(--anime-ink); border-color:var(--anime-ink); transform:rotate(-8deg); }
+[data-style="anime"] #styleTgl[aria-pressed="true"] { background:var(--anime-accent); color:var(--anime-panel); border-color:var(--anime-ink); }
+[data-style="anime"] .hbg span { background:var(--anime-ink); height:2px; }
+
+[data-style="anime"] .drawer {
+  top:calc(10px + 68px);
+  left:max(10px,env(safe-area-inset-left,0px));
+  right:max(10px,env(safe-area-inset-right,0px));
+  background:var(--anime-panel);
+  border:3px solid var(--anime-ink);
+  border-top:0;
+  border-radius:0;
+  box-shadow:8px 8px 0 var(--anime-shadow);
+  backdrop-filter:none;
+}
+[data-style="anime"] .drawer a {
+  border-bottom:2px solid var(--anime-line);
+  color:var(--anime-ink);
+  font-family:var(--anime-display); text-transform:uppercase; letter-spacing:.06em;
+}
+[data-style="anime"] .drawer a:hover,
+[data-style="anime"] .drawer a:active { background:var(--anime-accent); color:var(--anime-panel); }
+
+/* ── buttons + small controls ─────────────────────────────────────────── */
+[data-style="anime"] .btn {
+  border-radius:0;
+  border:2px solid var(--anime-ink);
+  box-shadow:4px 4px 0 var(--anime-ink);
+  font-family:var(--anime-display); font-size:.8rem; letter-spacing:.08em;
+  text-transform:uppercase;
+  transition:transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease;
+}
+[data-style="anime"] .btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--anime-ink); }
+[data-style="anime"] .btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--anime-ink); }
+[data-style="anime"] .btn-p { background:var(--anime-accent)!important; color:var(--anime-panel)!important; }
+[data-style="anime"] .btn-o { background:var(--anime-panel)!important; color:var(--anime-ink)!important; border-color:var(--anime-ink); }
+[data-style="anime"] .icon-btn {
+  width:40px; height:40px; border-radius:0;
+  border:2px solid var(--anime-ink);
+  background:var(--anime-panel); color:var(--anime-ink);
+  box-shadow:3px 3px 0 var(--anime-shadow);
+  font-size:1.15rem;
+}
+[data-style="anime"] .icon-btn::after { display:none; }
+[data-style="anime"] .icon-btn:hover { color:var(--anime-panel); background:var(--anime-accent); border-color:var(--anime-ink); transform:translate(-2px,-2px) rotate(-4deg); box-shadow:5px 5px 0 var(--anime-shadow); }
+[data-style="anime"] .chip {
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-panel); color:var(--anime-ink);
+  box-shadow:2px 2px 0 var(--anime-shadow);
+  font-family:var(--anime-display); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase;
+  padding:.26rem .55rem;
+}
+[data-style="anime"] .chip:nth-child(3n+2) { rotate:.8deg; }
+[data-style="anime"] .chip:nth-child(3n) { rotate:-.8deg; }
+[data-style="anime"] .chip.hi,
+[data-style="anime"] .chip:hover { background:var(--anime-highlight); color:var(--anime-ink); border-color:var(--anime-ink); }
+
+/* ── hero: volume splash ───────────────────────────────────────────────── */
+[data-style="anime"] #home { min-height:100svh; }
+[data-style="anime"] #home .hero-grid {
+  grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr);
+  gap:clamp(28px,5vw,64px);
+  align-items:end;
+}
+[data-style="anime"] #home .hero-grid > .r:first-child { position:relative; z-index:2; }
+[data-style="anime"] .avail {
+  border:2px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-highlight);
+  box-shadow:4px 4px 0 var(--anime-ink);
+  padding:.3rem .7rem;
+  transform:rotate(-1.2deg);
+  margin-bottom:1.2rem;
+}
+[data-style="anime"] .avail span { color:var(--anime-ink); font-family:var(--anime-display); font-size:.65rem; letter-spacing:.08em; text-transform:uppercase; }
+[data-style="anime"] .avail .dot { width:8px; height:8px; border-radius:0; background:var(--anime-accent); box-shadow:none; border:1px solid var(--anime-ink); }
+[data-style="anime"] .hero-name {
+  max-width:900px;
+  margin-bottom:.08em;
+  font-size:clamp(4.2rem,10.2vw,9.2rem);
+  line-height:.78;
+  letter-spacing:-.025em;
+  text-transform:uppercase;
+}
+[data-style="anime"] .hero-name .line1,
+[data-style="anime"] .hero-name .line2 { display:block; }
+[data-style="anime"] .hero-name .inner1 {
+  color:transparent!important;
+  -webkit-text-stroke:2px var(--anime-ink);
+  text-shadow:none;
+}
+[data-style="anime"] .hero-name .inner2 {
+  color:var(--anime-accent)!important;
+  -webkit-text-stroke:2px var(--anime-ink);
+  text-shadow:7px 7px 0 var(--anime-shadow);
+}
+[data-style="anime"] .hero-name .line2 { margin-left:.18em; transform:skewX(-6deg); }
+[data-style="anime"] .hero-role {
+  margin:1.1rem 0 1.2rem;
+  padding:.55rem .8rem;
+  border:2px solid var(--anime-ink);
+  border-left:8px solid var(--anime-accent);
+  background:var(--anime-panel);
+  box-shadow:4px 4px 0 var(--anime-shadow);
+  color:var(--anime-muted);
+  font-size:.86rem; line-height:1.65;
+}
+[data-style="anime"] .hero-role b { color:var(--anime-ink); font-family:var(--anime-display); letter-spacing:.02em; text-transform:uppercase; }
+[data-style="anime"] .hero-act { gap:.8rem; margin-bottom:1.3rem; }
+[data-style="anime"] .social-row { gap:.45rem; }
+
+[data-style="anime"] .photo-col {
+  position:relative;
+  height:auto;
+  aspect-ratio:4/5;
+  max-width:420px;
+  width:100%;
+  justify-self:end;
+  align-self:center;
+}
+[data-style="anime"] .photo-col::before {
+  content:"";
+  position:absolute; inset:-30px -30px -18px -30px;
+  background:repeating-conic-gradient(from 0deg at 58% 42%,var(--anime-line) 0deg 1.1deg,transparent 1.1deg 9deg);
+  opacity:.42;
+  z-index:0;
+  pointer-events:none;
+}
+[data-style="anime"] .photo-col::after {
+  content:"OPEN TO WORK";
+  position:absolute; top:-16px; right:-10px; z-index:3;
+  padding:.34rem .55rem;
+  border:2px solid var(--anime-ink);
+  background:var(--anime-accent);
+  color:var(--anime-panel);
+  box-shadow:4px 4px 0 var(--anime-ink);
+  font-family:var(--anime-display); font-size:.68rem; letter-spacing:.1em;
+  transform:rotate(7deg);
+}
+[data-style="anime"] .photo-frame {
+  position:relative; z-index:1;
+  width:100%; height:100%;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:10px 10px 0 var(--anime-shadow);
+  transform:rotate(1.4deg);
+  overflow:hidden;
+}
+[data-style="anime"] .photo-frame img {
+  display:block; width:100%; height:100%;
+  object-fit:cover;
+  filter:grayscale(.12) contrast(1.06) saturate(1.02);
+}
+[data-style="anime"] .photo-frame::after {
+  content:"";
+  position:absolute; inset:0; pointer-events:none;
+  background-image:radial-gradient(circle,var(--anime-ink) 0 1px,transparent 1.3px);
+  background-size:9px 9px;
+  opacity:.12;
+  mix-blend-mode:multiply;
+}
+
+[data-style="anime"] .stats {
+  display:flex;
+  margin-top:2.6rem;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:9px 9px 0 var(--anime-shadow);
+  backdrop-filter:none;
+}
+[data-style="anime"] .stat {
+  flex:1;
+  text-align:left;
+  padding:1.05rem 1.25rem;
+  border-right:2px solid var(--anime-ink);
+}
+[data-style="anime"] .stat:last-child { border-right:0; }
+[data-style="anime"] .stat-n {
+  font-family:var(--anime-display);
+  font-size:clamp(2.9rem,5.5vw,4.6rem);
+  line-height:.85; color:var(--anime-accent);
+  text-shadow:3px 3px 0 var(--anime-shadow);
+}
+[data-style="anime"] .stat-l {
+  margin-top:.35rem;
+  color:var(--anime-ink);
+  font-family:var(--anime-display); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase;
+}
+
+/* ── about ────────────────────────────────────────────────────────────── */
+[data-style="anime"] .about-grid {
+  grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);
+  gap:clamp(26px,4vw,56px);
+  align-items:start;
+}
+[data-style="anime"] .prose {
+  padding-left:1rem;
+  border-left:6px solid var(--anime-accent);
+}
+[data-style="anime"] .prose p { color:var(--anime-muted); font-size:.9rem; line-height:1.8; margin-bottom:.85rem; }
+[data-style="anime"] .prose p b { color:var(--anime-ink); font-weight:700; }
+[data-style="anime"] .prose p:first-child::first-letter {
+  float:left;
+  padding:.08em .12em 0 0;
+  font-family:var(--anime-display);
+  font-size:3.4em; line-height:.72; color:var(--anime-accent);
+}
+[data-style="anime"] .callout {
+  margin-top:1.15rem;
+  padding:.85rem 1rem;
+  border:2px solid var(--anime-ink);
+  border-left:8px solid var(--anime-accent);
+  border-radius:0;
+  background:var(--anime-highlight);
+  box-shadow:5px 5px 0 var(--anime-ink);
+  color:var(--anime-ink);
+  font-size:.82rem;
+  transform:rotate(-.7deg);
+}
+[data-style="anime"] .callout b { font-family:var(--anime-display); text-transform:uppercase; }
+[data-style="anime"] .info-list { gap:.55rem; }
+[data-style="anime"] .info-item {
+  border:2px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:4px 4px 0 var(--anime-shadow);
+  padding:.62rem .8rem;
+  backdrop-filter:none;
+}
+[data-style="anime"] .info-item:hover { border-color:var(--anime-ink); transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--anime-accent); }
+[data-style="anime"] .info-item .ico {
+  width:36px; height:36px;
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-panel-2); color:var(--anime-ink);
+  flex:0 0 auto;
+}
+[data-style="anime"] .info-item h4 { color:var(--anime-ink); font-family:var(--anime-display); font-size:.8rem; letter-spacing:.03em; text-transform:uppercase; }
+[data-style="anime"] .info-item p { color:var(--anime-muted); }
+
+/* ── gallery: contact sheet ───────────────────────────────────────────── */
+[data-style="anime"] #gallery .gal-intro { max-width:760px; color:var(--anime-muted); }
+[data-style="anime"] .anime-gallery-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:clamp(86px,9vw,122px);
+  grid-auto-flow:dense;
+  gap:11px;
+  margin-top:26px;
+  counter-reset:panel;
+}
+[data-style="anime"] .anime-gallery-item {
+  position:relative;
+  counter-increment:panel;
+  padding:0;
+  border:3px solid var(--anime-ink);
+  background:var(--anime-panel);
+  box-shadow:5px 5px 0 var(--anime-shadow);
+  overflow:hidden;
+  cursor:zoom-in;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+[data-style="anime"] .anime-gallery-item::before {
+  content:counter(panel,decimal-leading-zero);
+  position:absolute; top:0; left:0; z-index:2;
+  padding:.18rem .38rem;
+  border-right:2px solid var(--anime-ink);
+  border-bottom:2px solid var(--anime-ink);
+  background:var(--anime-ink);
+  color:var(--anime-panel);
+  font-family:var(--anime-display); font-size:.64rem; line-height:1; letter-spacing:.08em;
+}
+[data-style="anime"] .anime-gallery-item:nth-child(5n+1) { grid-column:span 2; grid-row:span 2; }
+[data-style="anime"] .anime-gallery-item:nth-child(5n+2) { grid-column:span 2; grid-row:span 1; }
+[data-style="anime"] .anime-gallery-item:nth-child(5n+3) { grid-column:span 1; grid-row:span 1; }
+[data-style="anime"] .anime-gallery-item:nth-child(5n+4) { grid-column:span 1; grid-row:span 1; }
+[data-style="anime"] .anime-gallery-item:nth-child(5n+5) { grid-column:span 2; grid-row:span 1; }
+[data-style="anime"] .anime-gallery-item img {
+  width:100%; height:100%;
+  display:block; object-fit:cover;
+  filter:grayscale(.18) contrast(1.05);
+  transition:transform .35s ease, filter .35s ease;
+}
+[data-style="anime"] .anime-gallery-item span {
+  position:absolute; left:0; right:0; bottom:0; z-index:2;
+  display:block;
+  padding:.32rem .5rem;
+  border-top:2px solid var(--anime-ink);
+  background:var(--anime-panel);
+  color:var(--anime-ink);
+  font-family:var(--anime-display); font-size:.6rem; letter-spacing:.05em; text-transform:uppercase;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+[data-style="anime"] .anime-gallery-item:hover,
+[data-style="anime"] .anime-gallery-item:focus-visible {
+  transform:translate(-3px,-3px) rotate(-.4deg);
+  box-shadow:8px 8px 0 var(--anime-accent);
+}
+[data-style="anime"] .anime-gallery-item:hover img { transform:scale(1.05); filter:grayscale(0) contrast(1.02); }
+
+/* ── skills: status sheets ────────────────────────────────────────────── */
+[data-style="anime"] .sk-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1.05rem;
+  counter-reset:sheet;
+}
+[data-style="anime"] .sk-card {
+  counter-increment:sheet;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:6px 6px 0 var(--anime-shadow);
+  padding:1.05rem;
+  overflow:visible;
+  backdrop-filter:none;
+}
+[data-style="anime"] .sk-card:nth-child(2n) { rotate:.35deg; }
+[data-style="anime"] .sk-card:hover { transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--anime-accent); rotate:0deg; }
+[data-style="anime"] .sk-card::after {
+  content:counter(sheet,decimal-leading-zero);
+  position:absolute; top:-3px; right:-3px;
+  width:34px; height:28px;
+  display:grid; place-items:center;
+  background:var(--anime-ink); color:var(--anime-panel);
+  font-family:var(--anime-display); font-size:.72rem;
+  clip-path:polygon(0 0,100% 0,100% 100%);
+}
+[data-style="anime"] .sk-head { border-bottom:2px solid var(--anime-ink); padding-bottom:.55rem; }
+[data-style="anime"] .sk-ico {
+  width:36px; height:36px; border-radius:0;
+  border:2px solid var(--anime-ink);
+  background:var(--anime-panel-2)!important; color:var(--anime-ink)!important;
+}
+[data-style="anime"] .sk-card h3 { color:var(--anime-ink); font-size:.92rem; text-transform:uppercase; letter-spacing:.02em; }
+[data-style="anime"] .sk-row { font-size:.76rem; }
+[data-style="anime"] .sk-name { color:var(--anime-muted); }
+[data-style="anime"] .badge {
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-highlight); color:var(--anime-ink);
+  box-shadow:2px 2px 0 var(--anime-shadow);
+  font-family:var(--anime-display); font-size:.58rem; letter-spacing:.06em;
+  padding:.08rem .35rem;
+  transform:rotate(-3deg);
+}
+[data-style="anime"] .sk-bar-wrap { border-top:2px solid var(--anime-ink); padding-top:.65rem; }
+[data-style="anime"] .sk-bar-label { color:var(--anime-muted); font-family:var(--anime-display); font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; }
+[data-style="anime"] .sk-bar-track { height:9px; border:2px solid var(--anime-ink); border-radius:0; background:var(--anime-paper); }
+[data-style="anime"] .sk-bar-fill { background:var(--anime-accent); border-radius:0; }
+
+/* ── workflow + services ──────────────────────────────────────────────── */
+[data-style="anime"] .wf-card,
+[data-style="anime"] .w-card,
+[data-style="anime"] .stat-card,
+[data-style="anime"] .stats-container,
+[data-style="anime"] .contact-wrap { backdrop-filter:none; }
+[data-style="anime"] .wf-card {
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:6px 6px 0 var(--anime-shadow);
+}
+[data-style="anime"] .wf-card h3 { color:var(--anime-ink); font-size:.88rem; text-transform:uppercase; }
+[data-style="anime"] .wf-card p { color:var(--anime-muted); }
+[data-style="anime"] .pill {
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-panel-2); color:var(--anime-ink);
+  font-family:var(--anime-display); font-size:.6rem; letter-spacing:.05em; text-transform:uppercase;
+}
+[data-style="anime"] .dash-grid img,
+[data-style="anime"] .car-wrap { border:2px solid var(--anime-ink); border-radius:0; }
+
+/* ── portfolio: manga covers ──────────────────────────────────────────── */
+[data-style="anime"] .port-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.05rem; }
+[data-style="anime"] .w-card {
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:6px 6px 0 var(--anime-shadow);
+  min-height:0;
+  overflow:hidden;
+}
+[data-style="anime"] .w-card:nth-child(3n+2) { rotate:.3deg; }
+[data-style="anime"] .w-card:hover {
+  border-color:var(--anime-ink);
+  transform:translate(-3px,-3px) rotate(-.3deg);
+  box-shadow:9px 9px 0 var(--anime-accent);
+  rotate:0deg;
+}
+[data-style="anime"] .w-thumb,
+[data-style="anime"] .w-empty { aspect-ratio:16/9; border-bottom:3px solid var(--anime-ink); }
+[data-style="anime"] .w-thumb { filter:grayscale(.18) contrast(1.04); transition:filter .3s ease, transform .3s ease; }
+[data-style="anime"] .w-card:hover .w-thumb { filter:grayscale(0) contrast(1.02); transform:scale(1.03); }
+[data-style="anime"] .w-empty { background:var(--anime-panel-2); color:var(--anime-ink); }
+[data-style="anime"] .w-body { padding:.7rem .75rem .8rem; }
+[data-style="anime"] .w-header { align-items:flex-start; gap:.4rem; }
+[data-style="anime"] .w-body h3 { color:var(--anime-ink); font-size:.88rem; line-height:1.05; letter-spacing:.01em; text-transform:uppercase; }
+[data-style="anime"] .w-tag {
+  border:2px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-highlight);
+  color:var(--anime-ink);
+  box-shadow:2px 2px 0 var(--anime-shadow);
+  font-family:var(--anime-display); font-size:.56rem; letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:.1rem .35rem;
+  transform:rotate(2deg);
+}
+[data-style="anime"] .t-web, [data-style="anime"] .t-design, [data-style="anime"] .t-mobile { background:var(--anime-highlight); color:var(--anime-ink); }
+[data-style="anime"] .w-body p { color:var(--anime-muted); font-size:.72rem; }
+[data-style="anime"] .w-link {
+  color:var(--anime-accent);
+  font-family:var(--anime-display); font-size:.68rem; letter-spacing:.05em; text-transform:uppercase;
+}
+[data-style="anime"] .w-link:hover { color:var(--anime-panel); background:var(--anime-accent); box-shadow:2px 2px 0 var(--anime-ink); }
+[data-style="anime"] .port-header-row { align-items:flex-end; gap:1rem; }
+[data-style="anime"] .port-filters { flex-wrap:wrap; gap:.4rem; }
+[data-style="anime"] .flt,
+[data-style="anime"] .port-pager button {
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-panel); color:var(--anime-ink);
+  box-shadow:3px 3px 0 var(--anime-shadow);
+  font-family:var(--anime-display); font-size:.68rem; letter-spacing:.05em; text-transform:uppercase;
+  padding:.22rem .6rem;
+}
+[data-style="anime"] .flt:hover,
+[data-style="anime"] .port-pager button:hover { border-color:var(--anime-ink); background:var(--anime-panel-2); color:var(--anime-ink); }
+[data-style="anime"] .flt.on {
+  background:var(--anime-accent)!important;
+  color:var(--anime-panel)!important;
+  border-color:var(--anime-ink)!important;
+  box-shadow:3px 3px 0 var(--anime-ink);
+}
+[data-style="anime"] #portInd { color:var(--anime-muted); font-family:var(--anime-display); letter-spacing:.08em; text-transform:uppercase; }
+
+/* ── statistics ───────────────────────────────────────────────────────── */
+[data-style="anime"] .stat-card {
+  border:3px solid var(--anime-ink)!important;
+  border-radius:0!important;
+  background:var(--anime-panel)!important;
+  box-shadow:9px 9px 0 var(--anime-shadow)!important;
+  padding:1.35rem;
+}
+[data-style="anime"] .stat-head { border-bottom:3px solid var(--anime-ink); padding-bottom:.9rem; }
+[data-style="anime"] .stat-live {
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-accent); color:var(--anime-panel);
+  font-family:var(--anime-display); letter-spacing:.1em; text-transform:uppercase;
+  padding:.1rem .45rem;
+}
+[data-style="anime"] .stat-live .dot { width:6px; height:6px; border-radius:0; background:var(--anime-panel); box-shadow:none; }
+[data-style="anime"] .stat-title h3 { color:var(--anime-ink); font-size:1.05rem; text-transform:uppercase; }
+[data-style="anime"] .stat-title p { color:var(--anime-muted); }
+[data-style="anime"] .stat-total b { color:var(--anime-accent); font-size:clamp(2.4rem,5vw,4rem); line-height:.8; text-shadow:3px 3px 0 var(--anime-shadow); }
+[data-style="anime"] .stat-total span { color:var(--anime-ink); font-family:var(--anime-display); text-transform:uppercase; letter-spacing:.08em; }
+[data-style="anime"] .chart-wrap { border:2px solid var(--anime-ink); background:var(--anime-paper); padding:.4rem; }
+[data-style="anime"] .chart-wrap .guide { stroke:var(--anime-line); }
+[data-style="anime"] .chart-wrap .dot-hi { fill:var(--anime-accent); filter:none; }
+[data-style="anime"] .chart-wrap .c-dot { fill:var(--anime-ink); }
+[data-style="anime"] .chart-tip { background:var(--anime-ink); border:2px solid var(--anime-ink); border-radius:0; color:var(--anime-panel); font-family:var(--anime-display); }
+[data-style="anime"] .chart-x { color:var(--anime-muted); font-family:var(--anime-display); }
+[data-style="anime"] .kpi-row { border:2px solid var(--anime-ink); border-right:0; border-left:0; gap:0; margin-top:1.1rem; }
+[data-style="anime"] .kpi { border:0; border-right:2px solid var(--anime-ink)!important; border-radius:0; background:transparent; padding:.65rem .8rem; }
+[data-style="anime"] .kpi:last-child { border-right:0!important; }
+[data-style="anime"] .kpi:hover { transform:none; background:var(--anime-panel-2); }
+[data-style="anime"] .kpi span { color:var(--anime-muted); font-family:var(--anime-display); letter-spacing:.09em; }
+[data-style="anime"] .kpi b { color:var(--anime-accent); font-weight:400; }
+[data-style="anime"] .stat-note { color:var(--anime-muted); }
+[data-style="anime"] #statCard { border-color:var(--anime-ink)!important; }
+[data-style="anime"] .stat-pop-link { color:var(--anime-accent); }
+
+/* ── contact + form + footer ──────────────────────────────────────────── */
+[data-style="anime"] .contact-wrap { height:auto; }
+[data-style="anime"] .ct-grid { gap:clamp(24px,4vw,56px); align-items:start; margin-top:1rem; }
+[data-style="anime"] .ct-lead { color:var(--anime-muted); }
+[data-style="anime"] .ct-list { gap:.55rem; }
+[data-style="anime"] .ct-item {
+  border:2px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:4px 4px 0 var(--anime-shadow);
+  backdrop-filter:none;
+}
+[data-style="anime"] .ct-item:hover { border-color:var(--anime-ink); transform:translate(3px,-2px); box-shadow:6px 6px 0 var(--anime-accent); }
+[data-style="anime"] .ct-ico { border:2px solid var(--anime-ink); border-radius:0; background:var(--anime-highlight); color:var(--anime-ink); }
+[data-style="anime"] .ct-item h4 { color:var(--anime-ink); font-family:var(--anime-display); text-transform:uppercase; letter-spacing:.04em; }
+[data-style="anime"] .ct-item span { color:var(--anime-muted); }
+[data-style="anime"] .form {
+  border:3px solid var(--anime-ink);
+  background:var(--anime-panel);
+  box-shadow:8px 8px 0 var(--anime-shadow);
+  padding:1.05rem;
+  gap:.65rem;
+}
+[data-style="anime"] .fg input,
+[data-style="anime"] .fg textarea {
+  border:2px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-paper);
+  color:var(--anime-ink);
+  font-family:var(--anime-body);
+}
+[data-style="anime"] .fg input::placeholder,
+[data-style="anime"] .fg textarea::placeholder { color:var(--anime-muted); opacity:.75; }
+[data-style="anime"] .fg input:focus,
+[data-style="anime"] .fg textarea:focus {
+  border-color:var(--anime-accent);
+  background:var(--anime-paper);
+  box-shadow:3px 3px 0 var(--anime-accent);
+}
+[data-style="anime"] #form-ok { color:var(--anime-accent); font-family:var(--anime-display); letter-spacing:.05em; text-transform:uppercase; }
+[data-style="anime"] .footer {
+  border-top:3px solid var(--anime-ink);
+  margin-top:2.4rem;
+  padding:1.6rem 0 calc(20px + env(safe-area-inset-bottom,0px));
+}
+[data-style="anime"] .ft-logo { font-size:1.5rem; color:var(--anime-ink); letter-spacing:-.01em; }
+[data-style="anime"] .ft-logo span { color:var(--anime-accent); }
+[data-style="anime"] .ft-copy { color:var(--anime-muted); font-family:var(--anime-display); letter-spacing:.06em; text-transform:uppercase; }
+[data-style="anime"] .ft-inner { gap:1rem; }
+
+/* ── mobile dock, chat, modals, lightbox ──────────────────────────────── */
+[data-style="anime"] .tabbar {
+  left:50%;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  padding:5px;
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  background:var(--anime-panel);
+  box-shadow:6px 6px 0 var(--anime-shadow);
+  backdrop-filter:none;
+}
+[data-style="anime"] .tabbar .tab { color:var(--anime-muted); }
+[data-style="anime"] .tabbar .tab.on { color:var(--anime-accent); }
+[data-style="anime"] .tabbar .tab.on i { transform:translateY(-1px) scale(1.15); }
+[data-style="anime"] .tab-pill { border:2px solid var(--anime-ink); border-radius:0; background:var(--anime-highlight); }
+[data-style="anime"] .tabbar .tab::after {
+  border:2px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-ink); color:var(--anime-panel);
+  font-family:var(--anime-display); letter-spacing:.06em;
+}
+[data-style="anime"] .chat-fab {
+  width:56px; height:56px;
+  border:3px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-accent); color:var(--anime-panel);
+  box-shadow:5px 5px 0 var(--anime-ink);
+}
+[data-style="anime"] .chat-fab:hover { transform:translate(-2px,-2px) rotate(-4deg); box-shadow:7px 7px 0 var(--anime-ink); }
+[data-style="anime"] .chat-window {
+  border:3px solid var(--anime-ink); border-radius:0;
+  background:var(--anime-panel); color:var(--anime-ink);
+  box-shadow:9px 9px 0 var(--anime-shadow);
+  backdrop-filter:none;
+}
+[data-style="anime"] .chat-header { border-bottom:2px solid var(--anime-ink); font-family:var(--anime-display); text-transform:uppercase; }
+[data-style="anime"] .chat-msg { border:2px solid var(--anime-ink); border-radius:0; }
+[data-style="anime"] .chat-msg.bot { background:var(--anime-panel-2); color:var(--anime-ink); }
+[data-style="anime"] .chat-msg.user { background:var(--anime-accent); color:var(--anime-panel); }
+[data-style="anime"] .chat-opt { border:2px solid var(--anime-ink); border-radius:0; background:var(--anime-panel); color:var(--anime-ink); }
+[data-style="anime"] .chat-opt:hover { background:var(--anime-highlight); }
+[data-style="anime"] .chat-input-area { border-top:2px solid var(--anime-ink); }
+[data-style="anime"] .chat-input-area input { background:var(--anime-paper); color:var(--anime-ink); border:2px solid var(--anime-ink); border-radius:0; }
+[data-style="anime"] .wpm-modal.open { background:rgba(8,9,18,.84); backdrop-filter:none!important; }
+[data-style="anime"] .wpm-content {
+  border:3px solid var(--anime-ink)!important;
+  border-radius:0!important;
+  background:var(--anime-panel)!important;
+  box-shadow:10px 10px 0 var(--anime-accent)!important;
+}
+[data-style="anime"] .wpm-close {
+  border:2px solid var(--anime-ink)!important;
+  border-radius:0!important;
+  background:var(--anime-panel)!important;
+  color:var(--anime-ink)!important;
+}
+[data-style="anime"] .lb { background:rgba(8,9,18,.9); }
+[data-style="anime"] .lb img {
+  border:3px solid var(--anime-ink);
+  border-radius:0;
+  box-shadow:10px 10px 0 var(--anime-accent);
+}
+
+/* ── injected chapter rail (desktop only) ─────────────────────────────── */
+[data-style="anime"] .anime-rail { display:none; }
+@media (min-width:1180px) {
+  [data-style="anime"] .anime-rail {
+    position:absolute; right:12px; top:50%;
+    transform:translateY(-50%);
+    z-index:40;
+    display:flex; flex-direction:column; align-items:flex-end; gap:6px;
+  }
+  [data-style="anime"] .anime-rail-head {
+    margin-bottom:4px;
+    padding:.2rem .35rem;
+    border:2px solid var(--anime-ink);
+    background:var(--anime-ink); color:var(--anime-panel);
+    font-family:var(--anime-display); font-size:.62rem; letter-spacing:.14em;
+    writing-mode:vertical-rl;
+  }
+  [data-style="anime"] .anime-rail-item {
+    display:flex; align-items:center; justify-content:center; gap:0;
+    width:34px; height:34px;
+    border:2px solid var(--anime-ink);
+    background:var(--anime-panel);
+    color:var(--anime-ink);
+    box-shadow:2px 2px 0 var(--anime-shadow);
+    font-family:var(--anime-display); font-size:.68rem; letter-spacing:.05em;
+    text-decoration:none;
+    transition:width .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+    overflow:hidden;
+  }
+  [data-style="anime"] .anime-rail-item em {
+    display:none; font-style:normal; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase;
+  }
+  [data-style="anime"] .anime-rail-item:hover,
+  [data-style="anime"] .anime-rail-item:focus-visible,
+  [data-style="anime"] .anime-rail-item.is-active {
+    width:auto; min-width:34px; padding:0 10px; gap:8px;
+    background:var(--anime-accent); color:var(--anime-panel);
+    border-color:var(--anime-ink);
+    transform:translateX(-5px);
+    box-shadow:3px 3px 0 var(--anime-ink);
+  }
+  [data-style="anime"] .anime-rail-item:hover em,
+  [data-style="anime"] .anime-rail-item:focus-visible em,
+  [data-style="anime"] .anime-rail-item.is-active em { display:block; }
+}
+
+/* ── responsive: single-column manga reading order ────────────────────── */
+@media (max-width:1180px) {
+  [data-style="anime"] #home .hero-grid { grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr); }
+  [data-style="anime"] .sk-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:900px) {
+  [data-style="anime"] #home .hero-grid,
+  [data-style="anime"] .about-grid { grid-template-columns:1fr; gap:1.6rem; }
+  [data-style="anime"] #home .photo-col { justify-self:start; max-width:320px; order:-1; }
+  [data-style="anime"] .sk-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  [data-style="anime"] .port-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:768px) {
+  [data-style="anime"] #page-clip {
+    inset:max(7px,env(safe-area-inset-top,0px)) max(7px,env(safe-area-inset-right,0px)) max(7px,env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-left,0px));
+    box-shadow:7px 7px 0 var(--anime-shadow);
+  }
+  [data-style="anime"] .slide {
+    padding:calc(84px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  }
+  [data-style="anime"] .slide:first-of-type { padding-top:calc(96px + env(safe-area-inset-top,0px)); }
+  [data-style="anime"] .slide > .wrap::before {
+    position:static; display:inline-flex;
+    margin-bottom:.6rem; transform:rotate(-2deg); font-size:.72rem;
+  }
+  [data-style="anime"] .slide > .wrap::after { display:none; }
+  [data-style="anime"] .nav { height:58px; }
+  [data-style="anime"] .nav .theme-tgl { width:32px; height:32px; }
+  [data-style="anime"] .drawer { top:calc(7px + 58px); }
+  [data-style="anime"] .hero-name { font-size:clamp(2.85rem,15vw,4.8rem); }
+  [data-style="anime"] #home .photo-col { max-width:260px; }
+  [data-style="anime"] .photo-col::before { inset:-18px -18px -12px -18px; opacity:.32; }
+  [data-style="anime"] .stats { flex-direction:column; }
+  [data-style="anime"] .stat { border-right:0; border-bottom:2px solid var(--anime-ink); }
+  [data-style="anime"] .stat:last-child { border-bottom:0; }
+  [data-style="anime"] .anime-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:112px; gap:9px; }
+  [data-style="anime"] .anime-gallery-item:nth-child(n) { grid-column:span 1; grid-row:span 1; }
+  [data-style="anime"] .anime-gallery-item:nth-child(5n+1) { grid-column:span 2; grid-row:span 2; }
+  [data-style="anime"] .sk-grid,
+  [data-style="anime"] .port-grid,
+  [data-style="anime"] .wf-grid,
+  [data-style="anime"] .ct-grid { grid-template-columns:1fr; }
+  [data-style="anime"] .anime-rail { display:none; }
+  [data-style="anime"] #bar { display:none; }
+  [data-style="anime"] .tabbar { transform:translateX(-50%); }
+  [data-style="anime"] .footer { margin-top:1.8rem; }
+  [data-style="anime"] .ft-inner { flex-direction:column; text-align:center; }
+}
+@media (max-width:480px) {
+  [data-style="anime"] .hero-name { font-size:clamp(2.4rem,14.5vw,3.6rem); }
+  [data-style="anime"] .h2 { font-size:clamp(1.65rem,8.6vw,2.5rem); padding:.08em .16em .12em; }
+  [data-style="anime"] .chip { font-size:.58rem; }
+  [data-style="anime"] .anime-gallery-grid { grid-auto-rows:96px; }
+  [data-style="anime"] .photo-col::after { font-size:.6rem; }
+}
+
+/* ── reduced motion: final readable state, no decorative movement ─────── */
+@media (prefers-reduced-motion:reduce) {
+  [data-style="anime"] *,
+  [data-style="anime"] *::before,
+  [data-style="anime"] *::after {
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+  [data-style="anime"] .r,
+  [data-style="anime"] .r.from-left,
+  [data-style="anime"] .r.from-right { opacity:1!important; transform:none!important; }
+  [data-style="anime"] .slide[data-kinetic],
+  [data-style="anime"] .slide[data-kinetic] > .wrap { transform:none!important; }
+  [data-style="anime"] .sk-card,
+  [data-style="anime"] .w-card { rotate:0deg!important; }
+  [data-style="anime"] .sk-bar-fill { transform:scaleX(1)!important; }
+}
+

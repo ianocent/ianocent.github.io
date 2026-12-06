@@ -1,0 +1,55 @@
+/* Anime mode for blog index and case-study pages. Scoped, no classic changes. */
+[data-style="anime"] { --anime-ink:#17182b; --anime-paper:#f2efe5; --anime-panel:#fffdf7; --anime-accent:#a5123e; --anime-accent-2:#225f9c; --anime-shadow:#c9c3ad; --anime-muted:#55596b; --anime-line:#777b86; }
+[data-style="anime"][data-theme="dark"] { --anime-ink:#f5f1df; --anime-paper:#151725; --anime-panel:#202236; --anime-accent:#ff557c; --anime-accent-2:#65a7ff; --anime-shadow:#090a12; --anime-muted:#c2c4d2; --anime-line:#777d92; }
+[data-style="anime"] body { background:var(--anime-paper)!important; color:var(--anime-ink)!important; overflow-x:hidden; }
+[data-style="anime"] body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background-image:radial-gradient(circle,var(--anime-line) 0 1px,transparent 1.2px); background-size:12px 12px; opacity:.08; }
+[data-style="anime"] a { color:var(--anime-accent); }
+[data-style="anime"] .wrap { max-width:980px!important; }
+[data-style="anime"] header { border:3px solid var(--anime-ink)!important; border-radius:0!important; padding:12px 16px!important; background:var(--anime-panel)!important; box-shadow:5px 5px 0 var(--anime-shadow); }
+[data-style="anime"] header a { color:var(--anime-ink)!important; font-family:Arial Narrow,Impact,sans-serif; font-weight:900; text-transform:uppercase; }
+[data-style="anime"] h1 { font-family:Arial Narrow,Impact,sans-serif!important; text-transform:uppercase; letter-spacing:-.04em; border:3px solid var(--anime-ink); display:inline-block; padding:.12em .2em; background:var(--anime-panel); box-shadow:7px 7px 0 var(--anime-accent); }
+[data-style="anime"] h2, [data-style="anime"] h3 { color:var(--anime-ink)!important; }
+[data-style="anime"] p, [data-style="anime"] li, [data-style="anime"] blockquote { color:var(--anime-muted)!important; }
+[data-style="anime"] p b, [data-style="anime"] h2 b { color:var(--anime-ink)!important; }
+[data-style="anime"] .meta, [data-style="anime"] .subtitle { color:var(--anime-muted)!important; }
+[data-style="anime"] .posts { gap:22px!important; }
+[data-style="anime"] .post { border:3px solid var(--anime-ink)!important; border-radius:0!important; background:var(--anime-panel)!important; box-shadow:7px 7px 0 var(--anime-shadow); }
+[data-style="anime"] .post::before { display:none; }
+[data-style="anime"] .post:hover { transform:translate(-3px,-3px)!important; box-shadow:10px 10px 0 var(--anime-accent)!important; border-color:var(--anime-ink)!important; }
+[data-style="anime"] .post-img { border-bottom:3px solid var(--anime-ink)!important; border-radius:0!important; }
+[data-style="anime"] .post:hover .post-img { transform:scale(1.02)!important; }
+[data-style="anime"] .post-body { background:var(--anime-panel)!important; }
+[data-style="anime"] .post-body .meta { color:var(--anime-accent)!important; }
+[data-style="anime"] .pager button { border:2px solid var(--anime-ink)!important; border-radius:0!important; background:var(--anime-panel)!important; color:var(--anime-ink)!important; box-shadow:3px 3px 0 var(--anime-shadow); }
+[data-style="anime"] .pager button:not(:disabled):hover { background:var(--anime-accent)!important; color:var(--anime-panel)!important; }
+[data-style="anime"] .hero-img, [data-style="anime"] .img-grid img, [data-style="anime"] .dealer-card img { border:3px solid var(--anime-ink)!important; border-radius:0!important; box-shadow:6px 6px 0 var(--anime-shadow); cursor:zoom-in; }
+[data-style="anime"] .dealer-grid { gap:18px!important; }
+[data-style="anime"] .dealer-card { border:3px solid var(--anime-ink)!important; border-radius:0!important; background:var(--anime-panel)!important; box-shadow:6px 6px 0 var(--anime-shadow); }
+[data-style="anime"] .dealer-card a { color:var(--anime-accent)!important; font-family:Arial Narrow,Impact,sans-serif; font-weight:900; text-transform:uppercase; }
+[data-style="anime"] .tag { border:2px solid var(--anime-ink)!important; border-radius:0!important; background:var(--anime-panel)!important; color:var(--anime-ink)!important; box-shadow:2px 2px 0 var(--anime-shadow); }
+[data-style="anime"] blockquote { border:3px solid var(--anime-ink)!important; border-left:8px solid var(--anime-accent)!important; border-radius:0!important; background:var(--anime-panel)!important; box-shadow:5px 5px 0 var(--anime-shadow); }
+[data-style="anime"] pre, [data-style="anime"] code { border:2px solid var(--anime-ink); border-radius:0!important; background:var(--anime-panel)!important; color:var(--anime-ink)!important; }
+[data-style="anime"] .back { border:2px solid var(--anime-ink); padding:.55rem .8rem; background:var(--anime-panel); box-shadow:3px 3px 0 var(--anime-shadow); }
+[data-style="anime"] .back:hover { background:var(--anime-accent)!important; color:var(--anime-panel)!important; text-decoration:none!important; }
+[data-style="anime"] footer { border-top:3px solid var(--anime-ink)!important; color:var(--anime-muted)!important; }
+
+.blog-style-tgl { position:fixed; right:18px; bottom:18px; z-index:10000; height:44px; padding:0 14px; border:3px solid #17182b; border-radius:0; background:#fffdf7; color:#17182b; box-shadow:5px 5px 0 #c9c3ad; font-family:Arial Narrow,Impact,sans-serif; font-weight:900; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+[data-style="anime"][data-theme="dark"] .blog-style-tgl { border-color:#f5f1df; background:#202236; color:#f5f1df; box-shadow:5px 5px 0 #090a12; }
+[data-style="anime"] .blog-style-tgl { background:var(--anime-accent); color:var(--anime-panel); border-color:var(--anime-ink); box-shadow:5px 5px 0 var(--anime-shadow); }
+
+.blog-lightbox { position:fixed; inset:0; z-index:12000; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(8,9,18,.88); }
+.blog-lightbox.open { display:flex; }
+.blog-lightbox img { max-width:min(92vw,1200px); max-height:88vh; border:3px solid var(--anime-ink,#f5f1df); box-shadow:8px 8px 0 var(--anime-accent,#ff557c); object-fit:contain; background:#111; }
+.blog-lightbox button { position:absolute; right:18px; top:18px; width:44px; height:44px; border:3px solid var(--anime-ink,#f5f1df); border-radius:0; background:var(--anime-panel,#202236); color:var(--anime-ink,#f5f1df); font-size:1.3rem; cursor:pointer; }
+
+@media (prefers-reduced-motion:reduce) { [data-style="anime"] * { transition-duration:.01ms!important; } }
+@media (max-width:720px) {
+  [data-style="anime"] .wrap { padding:16px 12px!important; }
+  [data-style="anime"] header { margin-bottom:24px!important; }
+  [data-style="anime"] h1 { font-size:1.75rem!important; max-width:calc(100% - 12px); }
+  [data-style="anime"] .posts { grid-template-columns:1fr!important; }
+  [data-style="anime"] .img-grid { grid-template-columns:1fr!important; }
+  [data-style="anime"] .dealer-grid { grid-template-columns:1fr!important; }
+  [data-style="anime"] .hero-img { max-height:none!important; }
+  .blog-style-tgl { right:10px; bottom:10px; }
+}

@@ -96,6 +96,10 @@
   let lastY = 0;
   const scrollerEl = document.getElementById("page-scroll");
   function getY() {
+    // Anime keeps its own fixed scroll container even at mobile widths.
+    if (document.documentElement.getAttribute("data-style") === "anime" && scrollerEl) {
+      return scrollerEl.scrollTop;
+    }
     return isMobileLayout()
       ? window.scrollY || document.documentElement.scrollTop
       : scrollerEl.scrollTop;
